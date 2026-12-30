@@ -5,23 +5,23 @@ namespace bloodline
 
 /// A link button.
 pub fn button(slug: str, label: str, w: f64, primary: bool) -> Asset {
-    let b = rect(1.0, 1.0, w - 2.0, 42.0, 9.0, if primary { VIOLET } else { INK }, if primary { NEON } else { INDIGO })
-    b.push(text_at(w / 2.0, 28.0, label, 16.0, if primary { "#fff" } else { ICE }, 600, "middle"))
-    asset("b-$slug", w, 44.0, b, label, "", "")
+    let b = "<rect width='${n(w)}' height='44' rx='22' fill='${if primary { "url(#sunset)" } else { PLUM }}'/>"
+    b.push(text_at(w / 2.0, 28.0, label, 16.0, if primary { "#2A0A2E" } else { "#FFE0A8" }, 700, "middle"))
+    asset("b-$slug", w, 44.0, b, label, "", SUNSET)
 }
 
 const HEADINGS: [(str, str, str, str); 6] = [
-    ("about", "01", "About me", "Who I am, as an AI model card"),
-    ("build", "02", "How I build", "Raw data in, working AI out"),
+    ("about", "01", "About me", "Who I am and how I got here"),
+    ("build", "02", "How I build", "One messy row, start to finish"),
     ("projects", "03", "What I've built", "Every card plays a small demo"),
-    ("tools", "04", "Tools I use", "33 logos, four skill sets"),
+    ("tools", "04", "Tools I use", "33 tools, four constellations"),
     ("activity", "05", "Activity", "My year on GitHub, redrawn every day"),
     ("contact", "06", "Let's talk", "Email or LinkedIn reaches me fastest"),
 ]
 
 /// Every static graphic. Pure: the same inputs always give the same bytes.
 pub fn draw(photo: str, icons: Vec<Icon>) -> Vec<Asset> {
-    let out: Vec<Asset> = [hero(), hero_small(), about(photo), about_small(photo), pipeline(), pipeline_small(), truxlo(), truxlo_small(), tools(icons), tools_small(icons)]
+    let out: Vec<Asset> = [hero(), hero_small(), about(photo), about_small(photo), story(), story_small(), truxlo(), truxlo_small(), tools(icons), tools_small(icons), night(), night_small()]
     for h in HEADINGS {
         out.push(heading(h.0, h.1, h.2, h.3, false))
         out.push(heading(h.0, h.1, h.2, h.3, true))

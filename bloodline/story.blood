@@ -1,0 +1,89 @@
+/// How I build, told by following one messy row of data until it answers a question.
+namespace bloodline
+
+const ACTS: [(str, str); 5] = [
+    ("Collect", "Take it as it comes"),
+    ("Clean", "Make it trustworthy"),
+    ("Store", "Keep it findable"),
+    ("Model", "Make it smart"),
+    ("Ship", "Put it to work"),
+]
+const PAPER: [str; 5] = ["#FF8A5C", "#F0568A", "#B8317F", "#7A2FB0", "#5B34D6"]
+
+/// What the row looks like in act `i`, inside a 148 by 150 card.
+fn scene(i: u64) -> str {
+    let out = ""
+    if i == 0 {
+        let raw: [str; 4] = ["\" trk 12,,BLR \"", "temp= 34c??", "eta 1/9/26 5pm", "\" trk 12,,BLR \""]
+        let turn: [str; 4] = ["-5", "4", "-3", "6"]
+        for k in 0..4 { out.push("<g transform='rotate(${turn[k]} 74 ${36 + k * 30})'><g class='jit' style='animation-delay:-${n(k.to_f64() * 0.3)}s'>${mono(12.0, 40.0 + k.to_f64() * 30.0, raw[k], 13.0, AUBERGINE)}</g></g>") }
+    } else if i == 1 {
+        let good: [str; 4] = ["truck  12", "city   Bengaluru", "temp   34.0", "eta    17:00"]
+        for k in 0..4 { out.push(show(0.3 + k.to_f64() * 0.35, "<path d='M12 ${35 + k * 29}l4 4l7 -8' fill='none' stroke='#fff' stroke-width='2.6' stroke-linecap='round'/>${mono(28.0, 40.0 + k.to_f64() * 29.0, good[k].replace("city   ", "").replace("truck  ", "truck ").replace("temp   ", "temp ").replace("eta    ", "eta "), 14.0, "#fff")}")) }
+    } else if i == 2 {
+        for k in 0..5 {
+            let y = 18.0 + k.to_f64() * 24.0
+            for c in 0..3 { out.push("<rect x='${n(12.0 + c.to_f64() * 42.0)}' y='${n(y)}' width='38' height='19' rx='4' fill='#fff' fill-opacity='${if k == 0 { ".5" } else { ".16" }}'/>") }
+        }
+        out.push(show(0.8, "<rect x='9' y='63' width='130' height='25' rx='6' fill='$AMBER'/>${mono(16.0, 80.0, "12  BLR  34", 13.5, AUBERGINE)}"))
+    } else if i == 3 {
+        let rnd = Rng.new(41)
+        for k in 0..34 {
+            let near = k < 9
+            let x = if near { rnd.uniform(78.0, 124.0) } else { rnd.uniform(12.0, 136.0) }
+            let y = if near { rnd.uniform(34.0, 74.0) } else { rnd.uniform(16.0, 134.0) }
+            out.push("<circle cx='${n(x)}' cy='${n(y)}' r='${if near { "4" } else { "2.6" }}' fill='${if near { AMBER } else { "#fff" }}' fill-opacity='${if near { "1" } else { ".45" }}' class='blink' style='animation-delay:-${n(rnd.next() * 1.6)}s'/>")
+            if near { out.push(wire("M34 114L${n(x)} ${n(y)}", AMBER, 1.6, k.to_f64() * 0.3)) }
+        }
+        out.push("<circle cx='34' cy='114' r='8' fill='#fff'/>")
+    } else {
+        out.push(show(0.4, "${rect(10.0, 16.0, 128.0, 46.0, 12.0, "#fff", "none")}${text(20.0, 36.0, "Will truck 12", 14.5, AUBERGINE, 600)}${text(20.0, 53.0, "be late?", 14.5, AUBERGINE, 600)}"))
+        out.push(show(1.7, "${rect(10.0, 74.0, 128.0, 62.0, 12.0, AMBER, "none")}${text(20.0, 95.0, "Yes. It's hot,", 14.5, AUBERGINE, 700)}${text(20.0, 113.0, "so plan for", 14.5, AUBERGINE, 700)}${text(20.0, 130.0, "17:20.", 14.5, AUBERGINE, 700)}"))
+    }
+    out
+}
+
+fn act(x: f64, y: f64, i: u64) -> str {
+    "<g transform='translate(${n(x)} ${n(y)})'><rect width='148' height='150' rx='18' fill='${PAPER[i]}'/>${scene(i)}</g>"
+}
+
+const STORY_CSS: str = """
+    .jit{animation:jit .5s steps(2) infinite alternate}
+    @keyframes jit{to{transform:translate(2px,-2px)}}
+    """
+const EVENING: str = "<linearGradient id='eve'><stop offset='0' stop-color='#4A1550'/><stop offset='.55' stop-color='#241046'/><stop offset='1' stop-color='#0B0A24'/></linearGradient><linearGradient id='evev' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#4A1550'/><stop offset='1' stop-color='#0B0A24'/></linearGradient>"
+const STORY: str = "How I build, following one example row of data. 1 Collect the messy row. 2 Clean it. 3 Store it where it can be found. 4 Model it. 5 Ship an answer: will truck 12 be late? Then watch how it does and improve it."
+
+pub fn story() -> Asset {
+    let b = "<rect width='860' height='330' rx='22' fill='url(#eve)'/>"
+    b.push(text(28.0, 42.0, "Follow truck 12 from left to right", 18.0, CREAM, 700))
+    b.push(text_at(832.0, 42.0, "made-up example", 14.0, "#C9B3DA", 400, "end"))
+    let rail = "M28 246H832"
+    b.push("<path d='$rail' stroke='#fff' stroke-opacity='.18' stroke-width='4'/>")
+    b.push(flow(rail, 6.0, 30.0, AMBER, 0.9, 0.0))
+    for i in 0..5 {
+        let x = 28.0 + i.to_f64() * 164.0
+        b.push(act(x, 64.0, i))
+        b.push("<path d='M${n(x + 74.0)} 214V246' stroke='${PAPER[i]}' stroke-width='4'/><circle cx='${n(x + 74.0)}' cy='246' r='9' fill='${PAPER[i]}' stroke='$CREAM' stroke-width='3'/>")
+        b.push(text_at(x + 74.0, 283.0, ACTS[i].0, 20.0, "#fff", 800, "middle"))
+        b.push(text_at(x + 74.0, 305.0, ACTS[i].1, 14.5, "#D9C7E8", 500, "middle"))
+    }
+    asset("story", 860.0, 330.0, b, STORY, "$DEMO_CSS$STORY_CSS", EVENING)
+}
+
+pub fn story_small() -> Asset {
+    let b = "<rect width='440' height='920' rx='22' fill='url(#evev)'/>"
+    b.push(text(24.0, 42.0, "Follow truck 12 down the line", 20.0, CREAM, 700))
+    let rail = "M208 70V880"
+    b.push("<path d='$rail' stroke='#fff' stroke-opacity='.18' stroke-width='4'/>")
+    b.push(flow(rail, 6.0, 30.0, AMBER, 0.9, 0.0))
+    for i in 0..5 {
+        let y = 66.0 + i.to_f64() * 166.0
+        b.push(act(24.0, y, i))
+        b.push("<circle cx='208' cy='${n(y + 75.0)}' r='9' fill='${PAPER[i]}' stroke='$CREAM' stroke-width='3'/>")
+        b.push(text(234.0, y + 73.0, ACTS[i].0, 25.0, "#fff", 800))
+        b.push(text(234.0, y + 98.0, ACTS[i].1, 17.5, "#D9C7E8", 500))
+    }
+    b.push(text_at(416.0, 904.0, "made-up example", 15.0, "#C9B3DA", 400, "end"))
+    asset("story-sm", 440.0, 920.0, b, STORY, "$DEMO_CSS$STORY_CSS", EVENING)
+}

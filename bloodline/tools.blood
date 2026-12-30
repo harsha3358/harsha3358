@@ -1,4 +1,4 @@
-/// The tool wall: three rows of logos that never stop moving, above the skills they stand for.
+/// The tools as four constellations in a night sky.
 namespace bloodline
 
 @derive(std.Json)
@@ -7,42 +7,55 @@ pub struct Icon {
     pub path: str
 }
 
-const GROUPS: [(str, [str; 5]); 4] = [
-    ("AI and ML", ["LLMs, prompt design", "RAG, vector search", "Agents, tool calling", "BERT, LSTM, CNN", "scikit-learn, XGBoost"]),
-    ("Generative, local AI", ["Claude, Gemini, Ollama", "HF, Diffusers", "LangChain, LlamaIndex", "Whisper, TTS", "FLUX, Stable Diffusion"]),
-    ("Data engineering", ["Python, SQL", "Pandas, PySpark", "Kafka, ETL pipelines", "PostgreSQL, pgvector", "Power BI, dashboards"]),
-    ("Backend and cloud", ["FastAPI, Flask", "Celery, Redis", "Docker", "AWS EC2, Lambda, S3", "GitHub Actions, Vercel"]),
+/// Name, what it covers, and the first icon of each constellation. icons.json is sorted to match.
+const SKIES: [(str, str, u64, str); 5] = [
+    ("AI and models", "LLMs, RAG, agents, deep learning", 0, "#FFC46B"),
+    ("Data", "SQL, ETL, streaming, vector search", 8, "#22D3EE"),
+    ("Backend and cloud", "APIs, queues, containers", 18, "#F9A8D4"),
+    ("Web and automation", "CI, scraping, dashboards", 27, "#A78BFA"),
+    ("", "", 33, ""),
 ]
 
-fn wall(icons: Vec<Icon>, w: f64) -> str {
+fn stars(w: f64, h: f64, count: u64) -> str {
+    let rnd = Rng.new(77)
+    let still = ""
     let out = ""
-    let pitch = 128.0
-    let per = icons.len() / 3
-    let span = per.to_f64() * pitch
-    for row in 0..3 {
-        let y = 24.0 + row.to_f64() * 104.0
-        out.push("<g class='${if row == 1 { "belt back" } else { "belt" }}' style='--w:-${n(span)}px;animation-duration:${n(38.0 + row.to_f64() * 7.0)}s'><g id='row$row'>")
-        for k in 0..per {
-            let i = row * per + k
-            let x = k.to_f64() * pitch + 8.0
-            let hot = i % 4 == 0
-            out.push("<g transform='translate(${n(x)} ${n(y)})'>${rect(0.0, 0.0, 114.0, 90.0, 14.0, if hot { "#1A1445" } else { CARD }, if hot { INDIGO } else { LINE })}<path transform='translate(40 14) scale(1.42)' fill='${if hot { ICE } else { WHITE }}' d='${icons[i].path}'/>${text_at(57.0, 74.0, icons[i].name, 14.0, SOFT, 500, "middle")}</g>")
-        }
-        out.push("</g><use href='#row$row' x='${n(span)}'/></g>")
+    for i in 0..count {
+        let p = "M${n(rnd.uniform(6.0, w - 6.0))} ${n(rnd.uniform(6.0, h - 6.0))}h0"
+        if i % 9 == 0 { out.push("<path d='$p' stroke='#fff' stroke-width='3' stroke-linecap='round' class='blink' style='animation-delay:-${n(rnd.next() * 1.6)}s;animation-duration:3s'/>") } else { still.push(p) }
     }
-    out.push("<rect width='70' height='344' fill='url(#lf)'/><rect x='${n(w - 70.0)}' width='70' height='344' fill='url(#rf)'/>")
+    out.push("<path d='$still' stroke='#C7D2FE' stroke-opacity='.55' stroke-width='1.6' stroke-linecap='round'/>")
     out
 }
 
-fn group(x: f64, y: f64, i: u64, size: f64) -> str {
-    let out = "<rect x='${n(x)}' y='${n(y - 24.0)}' width='30' height='3' fill='$NEON'/>"
-    out.push(text(x, y, GROUPS[i].0, size + 2.0, WHITE, 700))
-    for k in 0..5 { out.push(text(x, y + 26.0 + k.to_f64() * (size + 8.0), GROUPS[i].1[k], size, MUTED, 400)) }
+/// One constellation in a 430 by 262 patch of sky.
+fn constellation(icons: Vec<Icon>, g: u64) -> str {
+    let first = SKIES[g].2
+    let count = SKIES[g + 1].2 - first
+    let hue = SKIES[g].3
+    let upper = (count + 1) / 2
+    let out = "<text x='24' y='38' font-size='20' font-weight='800' fill='$hue'>${SKIES[g].0}</text>${text(24.0, 60.0, SKIES[g].1, 14.5, SOFT, 400)}"
+    let line = ""
+    let marks = ""
+    for k in 0..count {
+        let top = k < upper
+        let col = if top { k } else { count - 1 - k }
+        let in_row = if top { upper } else { count - upper }
+        let step = 382.0 / in_row.to_f64()
+        let x = 24.0 + (col.to_f64() + 0.5) * step
+        let y = (if top { 104.0 } else { 196.0 }) + (if (col + g) % 2 == 0 { -9.0 } else { 9.0 })
+        line.push(if k == 0 { "M" } else { "L" })
+        line.push("${n(x)} ${n(y)}")
+        marks.push("<g transform='translate(${n(x)} ${n(y)})'><circle r='23' fill='#0D0F2B' stroke='$hue' stroke-width='1.8'/><path transform='translate(-12 -12)' fill='#fff' d='${icons[first + k].path}'/>${text_at(0.0, 41.0, icons[first + k].name, 13.5, SOFT, 500, "middle")}</g>")
+    }
+    out.push("<path d='$line' fill='none' stroke='$hue' stroke-opacity='.4' stroke-width='1.6'/><path d='$line' pathLength='100' class='run' stroke='$hue' stroke-width='3' style='animation-duration:7s;stroke-dasharray:8 92'/>$marks")
     out
 }
 
-const BELT: str = ".belt{animation:belt linear infinite}.back{animation-direction:reverse}@keyframes belt{to{transform:translateX(var(--w))}}"
-const FADES: str = "<linearGradient id='lf'><stop stop-color='#05060F'/><stop offset='1' stop-color='#05060F' stop-opacity='0'/></linearGradient><linearGradient id='rf'><stop stop-color='#05060F' stop-opacity='0'/><stop offset='1' stop-color='#05060F'/></linearGradient>"
+const METEOR: str = ".meteor{animation:meteor 9s linear infinite}@keyframes meteor{0%{transform:translate(0,0);opacity:0}2%{opacity:1}12%,100%{transform:translate(-420px,190px);opacity:0}}"
+const NIGHT_SKY: str = "<linearGradient id='night' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#0B0A24'/><stop offset='1' stop-color='#1A1450'/></linearGradient><linearGradient id='tail'><stop stop-color='#fff'/><stop offset='1' stop-color='#fff' stop-opacity='0'/></linearGradient>"
+
+fn meteor(x: f64) -> str { "<g class='meteor'><path d='M${n(x)} 20l90 -41' stroke='url(#tail)' stroke-width='2.5' stroke-linecap='round'/></g>" }
 
 fn named(icons: Vec<Icon>) -> str {
     let out = "Tools I use:"
@@ -52,13 +65,13 @@ fn named(icons: Vec<Icon>) -> str {
 }
 
 pub fn tools(icons: Vec<Icon>) -> Asset {
-    let b = wall(icons, 860.0)
-    for i in 0..4 { b.push(group(30.0 + i.to_f64() * 205.0, 382.0, i, 15.0)) }
-    asset("tools", 860.0, 524.0, stage(860.0, 524.0, b), named(icons), BELT, FADES)
+    let b = "<g clip-path='url(#r)'><rect width='860' height='524' fill='url(#night)'/>${stars(860.0, 524.0, 190)}${meteor(780.0)}</g>"
+    for g in 0..4 { b.push(at((g % 2).to_f64() * 430.0, (g / 2).to_f64() * 258.0, constellation(icons, g))) }
+    asset("tools", 860.0, 524.0, b, named(icons), METEOR, NIGHT_SKY)
 }
 
 pub fn tools_small(icons: Vec<Icon>) -> Asset {
-    let b = wall(icons, 440.0)
-    for i in 0..4 { b.push(group(24.0 + (i % 2).to_f64() * 208.0, 384.0 + (i / 2).to_f64() * 182.0, i, 16.0)) }
-    asset("tools-sm", 440.0, 712.0, stage(440.0, 712.0, b), named(icons), BELT, FADES)
+    let b = "<g clip-path='url(#r)'><rect width='440' height='1046' fill='url(#night)'/>${stars(440.0, 1046.0, 190)}${meteor(400.0)}</g>"
+    for g in 0..4 { b.push(at(5.0, g.to_f64() * 260.0, constellation(icons, g))) }
+    asset("tools-sm", 440.0, 1046.0, b, named(icons), METEOR, NIGHT_SKY)
 }

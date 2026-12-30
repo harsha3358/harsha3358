@@ -1,185 +1,109 @@
-/// The About section as an AI model card.
+/// About me: bright tiles instead of a dashboard, and the route so far as a metro line.
 namespace bloodline
-
-const CARD_CSS: str = """
-    .draw{stroke-dasharray:100;animation:draw 2s cubic-bezier(.4,.1,.2,1) .3s both}
-    @keyframes draw{from{stroke-dashoffset:100}}
-    .sweep{animation:turn 5s linear infinite}
-    @keyframes turn{to{transform:rotate(360deg)}}
-    .load{transform-box:fill-box;transform-origin:left;animation:load 2.8s ease-in-out infinite alternate}
-    @keyframes load{0%{transform:scaleX(.2)}50%{transform:scaleX(.95)}100%{transform:scaleX(.55)}}
-    """
-
-/// A titled panel at 0,0.
-fn box_of(w: f64, h: f64, name: str, note: str) -> str {
-    let out = rect(0.5, 0.5, w - 1.0, h - 1.0, 14.0, CARD, LINE)
-    out.push(rect(18.0, 0.0, 44.0, 2.5, 1.0, NEON, "none"))
-    out.push(text(18.0, 32.0, name, 16.0, WHITE, 700))
-    out.push(text_at(w - 18.0, 32.0, note, 13.0, MUTED, 400, "end"))
-    out
-}
 
 fn at(x: f64, y: f64, body: str) -> str { "<g transform='translate(${n(x)} ${n(y)})'>$body</g>" }
 
-fn face(cx: f64, cy: f64, r: f64, photo: str) -> str {
-    let c = "cx='${n(cx)}' cy='${n(cy)}'"
-    let out = "<clipPath id='face'><circle $c r='${n(r)}'/></clipPath><image href='data:image/jpeg;base64,$photo' x='${n(cx - r)}' y='${n(cy - r)}' width='${n(r * 2.0)}' height='${n(r * 2.0)}' clip-path='url(#face)'/>"
-    out.push("<circle $c r='${n(r + 5.0)}' fill='none' stroke='$EDGE' stroke-width='2'/><circle $c r='${n(r + 5.0)}' pathLength='100' class='run' stroke='$NEON' stroke-width='3.5' style='stroke-dasharray:32 68'/>")
+fn tile(w: f64, h: f64, fill: str) -> str { "<rect width='${n(w)}' height='${n(h)}' rx='22' fill='$fill'/>" }
+
+fn portrait(w: f64, h: f64, photo: str) -> str {
+    let side = std.num.max(w, h)
+    "<clipPath id='pic'><rect width='${n(w)}' height='${n(h)}' rx='22'/></clipPath><g clip-path='url(#pic)'><image href='data:image/jpeg;base64,$photo' x='${n((w - side) / 2.0)}' y='${n((h - side) / 2.0)}' width='${n(side)}' height='${n(side)}' preserveAspectRatio='xMidYMid slice'/></g>"
+}
+
+fn pitch(w: f64, h: f64, size: f64) -> str {
+    let out = tile(w, h, "url(#sunset)")
+    out.push("<clipPath id='tile'><rect width='${n(w)}' height='${n(h)}' rx='22'/></clipPath><g clip-path='url(#tile)'><circle cx='${n(w - 20.0)}' cy='${n(h)}' r='${n(h * 0.42)}' fill='$CREAM' fill-opacity='.35' class='breathe'/><circle cx='${n(w - 20.0)}' cy='${n(h)}' r='${n(h * 0.27)}' fill='$CREAM' fill-opacity='.55' class='breathe'/></g>")
+    let lines: [str; 3] = ["Messy data in.", "Working AI out.", "No one pushing buttons."]
+    for i in 0..3 { out.push(title(26.0, 34.0 + size + i.to_f64() * size * 1.12, lines[i], size, AUBERGINE)) }
+    out.push(text(28.0, h - 50.0, "I build AI agents, automation and data", 17.0, AUBERGINE, 600))
+    out.push(text(28.0, h - 27.0, "pipelines at Yukty AI.", 17.0, AUBERGINE, 600))
     out
 }
 
-fn identity(w: f64, photo: str) -> str {
-    let out = rect(0.5, 0.5, w - 1.0, 119.0, 14.0, CARD, LINE)
-    out.push(face(66.0, 60.0, 40.0, photo))
-    out.push(title(128.0, 52.0, if w > 500.0 { "Harshavardhan Reddy" } else { "Harshavardhan" }, 27.0, WHITE))
-    out.push(text(128.0, 78.0, "AI Engineer at Yukty AI", 17.0, CYAN, 600))
-    out.push(text(128.0, 100.0, if w > 500.0 { "Kadapa, India. B.Tech CSE (AI & DE), LPU" } else { "Kadapa, India" }, 14.0, MUTED, 400))
-    if w > 500.0 {
-        out.push("<circle cx='612' cy='42' r='5' fill='$NEON' class='blink'/>")
-        out.push(text(626.0, 47.0, "Online", 15.0, WHITE, 600))
-        out.push(text(607.0, 76.0, "Agents, data pipelines,", 14.5, SOFT, 400))
-        out.push(text(607.0, 97.0, "local AI", 14.5, SOFT, 400))
+const STOPS: [(str, str, str); 4] = [
+    ("2023", "B.Tech CSE, AI and Data", "Lovely Professional University"),
+    ("2025", "AI and Data intern", "Futurense Technologies"),
+    ("Now", "AI Engineer", "Yukty AI"),
+    ("Next", "Something with you?", "Say hello below"),
+]
+
+fn stop(x: f64, y: f64, i: u64) -> str {
+    let out = "<circle cx='${n(x)}' cy='${n(y)}' r='11' fill='$CREAM' stroke='${if i == 3 { BERRY } else { AUBERGINE }}' stroke-width='5'${if i == 3 { " stroke-dasharray='5 4'" } else { "" }}/>"
+    if i == 2 { out.push("<circle cx='${n(x)}' cy='${n(y)}' r='11' fill='none' stroke='$CORAL' stroke-width='3' class='ping'/><circle cx='${n(x)}' cy='${n(y)}' r='6' fill='$CORAL'/>") }
+    out
+}
+
+fn metro(w: f64) -> str {
+    let out = tile(w, 190.0, CREAM)
+    let d = "M46 88H238L262 64H452L476 88H${n(w)}"
+    out.push(text(28.0, 38.0, "The route so far", 17.0, AUBERGINE, 700))
+    out.push("<path d='$d' fill='none' stroke='url(#line)' stroke-width='10' stroke-linejoin='round'/>")
+    out.push("<g class='go' style='offset-path:path(\"$d\")'><rect x='-26' y='-8' width='52' height='16' rx='7' fill='$AUBERGINE'/><path d='M-17 -1h6M-5 -1h6M7 -1h6' stroke='$AMBER' stroke-width='6'/></g>")
+    let xs: [f64; 4] = [46.0, 278.0, 500.0, 700.0]
+    for i in 0..4 {
+        out.push(stop(xs[i], if i == 1 { 64.0 } else { 88.0 }, i))
+        let x = if i == 0 { 28.0 } else { xs[i] - 12.0 }
+        out.push(text(x, 128.0, STOPS[i].0, 15.0, BERRY, 800))
+        out.push(text(x, 149.0, STOPS[i].1, 16.0, AUBERGINE, 700))
+        out.push(text(x, 169.0, STOPS[i].2, 13.5, "#6B4A63", 500))
     }
     out
 }
 
-fn boot(w: f64, size: f64) -> str {
-    let rows: Vec<(str, str)> = [
-        ("base", "B.Tech CSE, AI & Data Eng, LPU"),
-        ("tuned", "AI & Data intern, Futurense"),
-        ("trained", "45+ repos, shipping weekly"),
-        ("weights", "Python, SQL, LLMs, pipelines"),
-        ("deployed", "AI Engineer @ Yukty AI"),
-        ("goal", "raw data in, working AI out"),
+fn metro_small(w: f64) -> str {
+    let out = tile(w, 380.0, CREAM)
+    let d = "M46 78V160L66 180V240L46 260V380"
+    out.push(text(28.0, 40.0, "The route so far", 20.0, AUBERGINE, 700))
+    out.push("<path d='$d' fill='none' stroke='$CORAL' stroke-width='10' stroke-linejoin='round'/>")
+    out.push("<g class='go' style='offset-path:path(\"$d\")'><rect x='-22' y='-8' width='44' height='16' rx='7' fill='$AUBERGINE'/></g>")
+    for i in 0..4 {
+        let y = 84.0 + i.to_f64() * 78.0
+        out.push(stop(if i == 1 || i == 2 { if i == 1 { 48.0 } else { 64.0 } } else { 46.0 }, y, i))
+        out.push(text(96.0, y - 6.0, STOPS[i].0, 16.0, BERRY, 800))
+        out.push(text(96.0, y + 16.0, STOPS[i].1, 19.0, AUBERGINE, 700))
+        out.push(text(96.0, y + 37.0, STOPS[i].2, 16.0, "#6B4A63", 500))
+    }
+    out
+}
+
+fn fact(w: f64, i: u64) -> str {
+    let rows: [(str, str, str, str, str); 4] = [
+        ("25+", "AI news feeds read", "and reported every week", AMBER, AUBERGINE),
+        ("8", "checks a post must pass", "before it goes out", BERRY, "#fff"),
+        ("0", "cloud calls for JARVIS,", "my offline assistant", "#6D3BE0", "#fff"),
+        ("0.41", "ROUGE-L score, medical", "report summaries", PLUM, CREAM),
     ]
-    let out = box_of(w, 262.0, "Boot log", "~/harsha")
-    out.push(mono(18.0, 66.0, "$ load harsha --role ai+data", size, CYAN))
-    for i in 0..rows.len() {
-        let y = 94.0 + i.to_f64() * 26.0
-        out.push("<g class='in' style='animation-delay:${n(0.3 + i.to_f64() * 0.3)}s'>${mono(18.0, y, "✓", size, NEON)}${mono(38.0, y, rows[i].0, size, MUTED)}${mono(38.0 + size * 5.6, y, rows[i].1, size, if i == 4 { ICE } else { SOFT })}</g>")
-    }
-    out.push("<rect x='18' y='238' width='9' height='${n(size + 1.0)}' fill='$NEON' class='blink'/>")
+    let r = rows[i]
+    let out = tile(w, 158.0, r.3)
+    out.push(title(20.0, 74.0, r.0, 58.0, r.4))
+    out.push(text(22.0, 112.0, r.1, 15.0, r.4, 600))
+    out.push(text(22.0, 133.0, r.2, 15.0, r.4, 600))
     out
 }
 
-fn processes(w: f64) -> str {
-    let rows: Vec<(str, str)> = [
-        ("Truxlo", "plans truck routes"),
-        ("Social Autopilot", "one checked post a day"),
-        ("JARVIS", "offline voice assistant"),
-        ("AURA", "remembers decisions"),
-    ]
-    let out = box_of(w, 262.0, "Running now", "4 processes")
-    for i in 0..rows.len() {
-        let y = 72.0 + i.to_f64() * 50.0
-        out.push("<circle cx='24' cy='${n(y - 5.0)}' r='4.5' fill='$NEON' class='blink' style='animation-delay:-${n(i.to_f64() * 0.4)}s'/>")
-        out.push(text(40.0, y, rows[i].0, 16.0, WHITE, 600))
-        out.push(text(40.0, y + 19.0, rows[i].1, 13.5, MUTED, 400))
-        out.push(rect(w - 88.0, y - 8.0, 70.0, 6.0, 3.0, LINE, "none"))
-        out.push("<rect x='${n(w - 88.0)}' y='${n(y - 8.0)}' width='70' height='6' rx='3' fill='url(#hot)' class='load' style='animation-delay:-${n(i.to_f64() * 0.9)}s'/>")
-    }
-    out
-}
-
-fn radar(w: f64) -> str {
-    let axes: Vec<(str, f64)> = [("Pipelines", 0.90), ("LLMs, agents", 0.95), ("Deep learning", 0.80), ("Backend", 0.85), ("Cloud", 0.70), ("Automation", 0.92)]
-    let cx = w / 2.0
-    let cy = 158.0
-    let r = 78.0
-    let out = box_of(w, 280.0, "Capabilities", "self-assessed")
-    let shape = ""
-    let marks = ""
-    for ring in 1..5 {
-        let pts = ""
-        for k in 0..6 {
-            let a = k.to_f64() / 6.0 * TAU - TAU / 4.0
-            let q = r * ring.to_f64() / 4.0
-            pts.push("${n(cx + q * std.f64.cos(a))},${n(cy + q * std.f64.sin(a))} ")
-        }
-        out.push("<polygon points='$pts' fill='none' stroke='$EDGE' stroke-opacity='.8'/>")
-    }
-    for k in 0..6 {
-        let a = k.to_f64() / 6.0 * TAU - TAU / 4.0
-        let x = std.f64.cos(a)
-        let y = std.f64.sin(a)
-        let q = r * axes[k].1
-        out.push("<path d='M${n(cx)} ${n(cy)}L${n(cx + r * x)} ${n(cy + r * y)}' stroke='$EDGE'/>")
-        shape.push(if k == 0 { "M" } else { "L" })
-        shape.push("${n(cx + q * x)} ${n(cy + q * y)}")
-        marks.push("<circle cx='${n(cx + q * x)}' cy='${n(cy + q * y)}' r='4.5' fill='$INK' stroke='$ICE' stroke-width='2.2'/>")
-        let anchor = if k % 3 == 0 { "middle" } else if k < 3 { "start" } else { "end" }
-        out.push(text_at(cx + (r + 13.0) * x, cy + (r + 17.0) * y + 4.0, axes[k].0, 13.5, SOFT, 400, anchor))
-    }
-    out.push("<g class='sweep' style='transform-origin:${n(cx)}px ${n(cy)}px'><path d='M${n(cx)} ${n(cy)}V${n(cy - r)}A${n(r)} ${n(r)} 0 0 1 ${n(cx + r * 0.707)} ${n(cy - r * 0.707)}Z' fill='$NEON' fill-opacity='.2'/></g>")
-    out.push("<path d='${shape}Z' fill='$VIOLET' fill-opacity='.32'/><path d='${shape}Z' pathLength='100' fill='none' stroke='$NEON' stroke-width='2.6' stroke-linejoin='round' class='draw'/>$marks")
-    out
-}
-
-fn loss(w: f64) -> str {
-    let rnd = Rng.new(3)
-    let x0 = 26.0
-    let x1 = w - 24.0
-    let line = ""
-    let marks = ""
-    for i in 0..61 {
-        let t = i.to_f64() / 60.0
-        let v = 0.08 + 0.85 * std.f64.exp(t * -3.2) + (rnd.next() - 0.5) * 0.07 * (1.0 - t * 0.6)
-        let x = x0 + t * (x1 - x0)
-        let y = 236.0 - v * 170.0
-        line.push(if i == 0 { "M" } else { "L" })
-        line.push("${n(x)} ${n(y)}")
-        let note = if i == 7 { "first ML model" } else if i == 32 { "internship" } else if i == 57 { "agents in production" } else { "" }
-        if !note.is_empty() {
-            let anchor = if i > 50 { "end" } else { "start" }
-            marks.push("<path d='M${n(x)} ${n(y)}v${if i == 32 { "-66" } else { "-36" }}' stroke='$ICE' stroke-dasharray='2 4'/><circle cx='${n(x)}' cy='${n(y)}' r='4.5' fill='#fff'/>")
-            marks.push(text_at(if i > 50 { x + 6.0 } else { x + 7.0 }, y - (if i == 32 { 72.0 } else { 42.0 }), note, 13.5, WHITE, 600, anchor))
-        }
-    }
-    let out = box_of(w, 280.0, "Training loss", "illustrative")
-    for k in 0..4 { out.push("<path d='M26 ${n(66.0 + k.to_f64() * 56.6)}H${n(x1)}' stroke='$LINE' stroke-dasharray='3 5'/>") }
-    for k in 0..4 { out.push(text_at(x0 + 14.0 + k.to_f64() * (x1 - x0 - 28.0) / 3.0, 262.0, "${2023 + k}", 13.0, MUTED, 400, "middle")) }
-    out.push("<path d='${line}L${n(x1)} 236L26 236Z' fill='url(#fall)'/><path d='$line' fill='none' stroke='$VIOLET' stroke-opacity='.3' stroke-width='9' stroke-linejoin='round'/>")
-    out.push("<path d='$line' pathLength='100' fill='none' stroke='url(#hot)' stroke-width='3' stroke-linejoin='round' class='draw'/>$marks")
-    out
-}
-
-fn bench(x: f64, y: f64, w: f64, i: u64) -> str {
-    let rows: Vec<(str, str, str)> = [
-        ("30%", "faster data processing", "Futurense internship"),
-        ("0.41", "ROUGE-L, medical reports", "Medical Report NER"),
-        ("8", "checks before each post", "Social Autopilot"),
-        ("25+", "AI news feeds a week", "AI Weekly Monitor"),
-        ("0", "cloud calls needed", "JARVIS, fully local"),
-        ("40%", "better fleet tracking", "Truxlo"),
-    ]
-    let b = rect(0.5, 0.5, w - 1.0, 107.0, 14.0, CARD, LINE)
-    b.push(title(18.0, 46.0, rows[i].0, 36.0, NEON))
-    b.push(text(18.0, 70.0, rows[i].1, 14.5, WHITE, 600))
-    b.push(text(18.0, 90.0, rows[i].2, 13.0, MUTED, 400))
-    at(x, y, b)
-}
-
-const ABOUT: str = "Harshavardhan Reddy as an AI model card. AI Engineer at Yukty AI, B.Tech CSE in AI and Data Engineering at LPU, ex Futurense intern. Capabilities, running projects, learning curve and results: 30% faster data processing, 0.41 ROUGE-L, 8 checks per post, 25+ news feeds a week, 0 cloud calls for JARVIS, 40% better fleet tracking."
-const FALL: str = "<linearGradient id='fall' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#A78BFA' stop-opacity='.4'/><stop offset='1' stop-color='#A78BFA' stop-opacity='0'/></linearGradient>"
+const ABOUT_CSS: str = """
+    .breathe{transform-box:fill-box;transform-origin:center;animation:breathe 5s ease-in-out infinite alternate}
+    @keyframes breathe{to{transform:scale(1.15)}}
+    .go{animation:go 11s cubic-bezier(.45,.05,.55,.95) infinite}
+    @keyframes go{0%{offset-distance:0%;opacity:0}5%,94%{opacity:1}100%{offset-distance:100%;opacity:0}}
+    .ping{transform-box:fill-box;transform-origin:center;animation:ping 2.2s ease-out infinite}
+    @keyframes ping{to{transform:scale(2.3);opacity:0}}
+    """
+const ROUTE: str = "<linearGradient id='line' gradientUnits='userSpaceOnUse' x1='0' x2='860'><stop offset='0' stop-color='#FFC46B'/><stop offset='.5' stop-color='#FF7A59'/><stop offset='1' stop-color='#B8317F'/></linearGradient>"
+const ABOUT: str = "Harshavardhan Reddy, AI Engineer at Yukty AI. Messy data in, working AI out. The route so far: B.Tech CSE in AI and Data at Lovely Professional University from 2023, AI and Data intern at Futurense Technologies in 2025, AI Engineer at Yukty AI now. 25+ AI news feeds read weekly, 8 checks before a post, 0 cloud calls for JARVIS, 0.41 ROUGE-L on medical reports."
 
 pub fn about(photo: str) -> Asset {
-    let b = "<circle cx='760' cy='60' r='420' fill='url(#glow)' opacity='.5'/>"
-    b.push(at(20.0, 20.0, identity(820.0, photo)))
-    b.push(at(20.0, 152.0, boot(458.0, 14.5)))
-    b.push(at(490.0, 152.0, processes(350.0)))
-    b.push(at(20.0, 426.0, radar(350.0)))
-    b.push(at(382.0, 426.0, loss(458.0)))
-    for i in 0..6 { b.push(bench(20.0 + (i % 3).to_f64() * 277.0, 718.0 + (i / 3).to_f64() * 120.0, 266.0, i)) }
-    asset("about", 860.0, 966.0, stage(860.0, 966.0, b), ABOUT, CARD_CSS, FALL)
+    let b = at(0.0, 0.0, portrait(268.0, 268.0, photo))
+    b.push(at(282.0, 0.0, pitch(578.0, 268.0, 44.0)))
+    b.push(at(0.0, 282.0, metro(860.0)))
+    for i in 0..4 { b.push(at(i.to_f64() * 218.5, 486.0, fact(204.5, i))) }
+    asset("about", 860.0, 644.0, b, ABOUT, ABOUT_CSS, "$SUNSET$ROUTE")
 }
 
 pub fn about_small(photo: str) -> Asset {
-    let b = "<circle cx='380' cy='60' r='320' fill='url(#glow)' opacity='.5'/>"
-    b.push(at(16.0, 16.0, identity(408.0, photo)))
-    b.push(at(16.0, 148.0, boot(408.0, 13.6)))
-    b.push(at(16.0, 422.0, processes(408.0)))
-    b.push(at(16.0, 696.0, radar(408.0)))
-    b.push(at(16.0, 988.0, loss(408.0)))
-    for i in 0..6 { b.push(bench(16.0 + (i % 2).to_f64() * 209.0, 1280.0 + (i / 2).to_f64() * 119.0, 199.0, i)) }
-    asset("about-sm", 440.0, 1642.0, stage(440.0, 1642.0, b), ABOUT, CARD_CSS, FALL)
+    let b = at(0.0, 0.0, portrait(440.0, 340.0, photo))
+    b.push(at(0.0, 354.0, pitch(440.0, 230.0, 33.0)))
+    b.push(at(0.0, 598.0, metro_small(440.0)))
+    for i in 0..4 { b.push(at((i % 2).to_f64() * 227.0, 992.0 + (i / 2).to_f64() * 172.0, fact(213.0, i))) }
+    asset("about-sm", 440.0, 1322.0, b, ABOUT, ABOUT_CSS, "$SUNSET$ROUTE")
 }

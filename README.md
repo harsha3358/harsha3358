@@ -19,17 +19,15 @@
 </picture>
 </h2>
 
-<h3 align="center">I don't just train models. I build the pipes that feed them<br>and the systems that keep them running.</h3>
-
 <p>
 <picture>
   <source media="(max-width: 600px)" srcset="assets/about-sm.svg">
-  <img src="assets/about.svg" alt="About Harshavardhan Reddy, AI Engineer at Yukty AI, presented as an AI model card: boot log, capability radar, running projects, learning curve and benchmarks." width="100%">
+  <img src="assets/about.svg" alt="About Harshavardhan Reddy, AI Engineer at Yukty AI: messy data in, working AI out. His route from university to Futurense to Yukty AI, and results from his projects." width="100%">
 </picture>
 </p>
 
 <details>
-<summary><b>Read the model card as plain text</b></summary>
+<summary><b>Read this as plain text</b></summary>
 <br>
 
 **Who:** Harshavardhan Reddy, AI Engineer at [Yukty AI](https://yukty.com/), from Kadapa, Andhra Pradesh, India.
@@ -60,8 +58,8 @@
 
 <p>
 <picture>
-  <source media="(max-width: 600px)" srcset="assets/pipeline-sm.svg">
-  <img src="assets/pipeline.svg" alt="How I build: 1 Collect, 2 Clean, 3 Store (data engineering), 4 Model, 5 Ship (AI engineering), then monitor, evaluate and improve." width="100%">
+  <source media="(max-width: 600px)" srcset="assets/story-sm.svg">
+  <img src="assets/story.svg" alt="How I build, following one example row of data: collect, clean, store, model, ship an answer, then monitor and improve" width="100%">
 </picture>
 </p>
 
@@ -151,13 +149,15 @@ The first three steps are **data engineering**: getting data in and making it tr
 
 I'm an **AI Engineer at [Yukty AI](https://yukty.com/)**. Want to build something with AI or data? I'm up for collaborations, side projects and good conversations. Email or LinkedIn reaches me fastest.
 
-<p align="center">
-  <a href="mailto:harshavardhan414212@gmail.com"><img src="assets/b-email.svg" alt="Email me" height="44"></a>
-  <a href="https://www.linkedin.com/in/harsha3358/"><img src="assets/b-linkedin.svg" alt="Connect on LinkedIn" height="44"></a>
-</p>
+<p><a href="mailto:harshavardhan414212@gmail.com">
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/night-sm.svg">
+  <img src="assets/night.svg" alt="Midnight in the city, and one light is still on. Got messy data, or a wild AI idea? Email me." width="100%">
+</picture>
+</a></p>
 
 <p align="center">
-  <img src="https://komarev.com/ghpvc/?username=harsha3358&label=Profile%20views&color=7C3AED&style=flat-square" alt="Profile views">
+  <img src="https://komarev.com/ghpvc/?username=harsha3358&label=Profile%20views&color=B8317F&style=flat-square" alt="Profile views">
 </p>
 
 <p align="center"><sub>Every graphic here is drawn by code in the <a href="https://blood-lang.org/">Blood language</a>. <a href="DESIGN.md">See how it works</a>.</sub></p>

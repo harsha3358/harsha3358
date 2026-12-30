@@ -1,0 +1,65 @@
+/// The contact scene: midnight in the same city, with one light still on.
+namespace bloodline
+
+/// A row of towers whose windows switch on and off.
+fn towers(w: f64, ground: f64, low: f64, high: f64, fill: str, lit: f64, seed: u64) -> str {
+    let rnd = Rng.new(seed)
+    let out = ""
+    let x = -8.0
+    for i in 0..40 {
+        if x < w {
+            let bw = (rnd.uniform(2.6, 5.2)).floor() * 16.0 + 8.0
+            let bh = rnd.uniform(low, high)
+            out.push("<rect x='${n(x)}' y='${n(ground - bh)}' width='${n(bw + 1.0)}' height='${n(bh)}' fill='$fill'/>")
+            if lit > 0.0 {
+                for r in 0..((bh - 14.0) / 20.0).to_u64() { for c in 0..((bw - 8.0) / 16.0).to_u64() {
+                    if rnd.next() < lit { out.push("<rect x='${n(x + 9.0 + c.to_f64() * 16.0)}' y='${n(ground - bh + 12.0 + r.to_f64() * 20.0)}' width='7' height='10' rx='1' fill='#7C6CF2' class='off' style='animation-delay:-${n(rnd.uniform(0.0, 12.0))}s'/>") }
+                } }
+            }
+            x = x + bw
+        }
+    }
+    out
+}
+
+/// The tower with the light on, and someone at the desk.
+fn lamp(x: f64, y: f64, ground: f64) -> str {
+    let out = "<rect x='${n(x)}' y='${n(y)}' width='132' height='${n(ground - y)}' fill='#1C1650'/><path d='M${n(x + 66.0)} ${n(y)}v-34' stroke='#1C1650' stroke-width='4'/><circle cx='${n(x + 66.0)}' cy='${n(y - 36.0)}' r='4' fill='$ROSE' class='blink'/>"
+    out.push("<ellipse cx='${n(x + 66.0)}' cy='${n(y + 56.0)}' rx='150' ry='110' fill='url(#lamp)' class='warm'/>")
+    out.push("<g transform='translate(${n(x + 22.0)} ${n(y + 22.0)})'><rect width='88' height='68' rx='4' fill='$AMBER'/><path d='M8 58h72' stroke='$AUBERGINE' stroke-width='4'/><path d='M44 58V34h26v24' fill='#fff' stroke='$AUBERGINE' stroke-width='3'/><circle cx='26' cy='32' r='8' fill='$AUBERGINE'/><path d='M14 58c0 -12 4 -17 12 -17s12 6 15 13' fill='$AUBERGINE'/><path d='M50 41h14M50 47h9' stroke='$BERRY' stroke-width='2.5' class='blink'/></g>")
+    out
+}
+
+const NIGHT_CSS: str = """
+    .off{animation:off 12s steps(1) infinite}
+    @keyframes off{0%,55%{opacity:1}56%,100%{opacity:.12}}
+    .warm{animation:warm 4s ease-in-out infinite alternate}
+    @keyframes warm{from{opacity:.75}to{opacity:1}}
+    """
+const LAMP: str = "<radialGradient id='lamp'><stop offset='0' stop-color='#FFC46B' stop-opacity='.75'/><stop offset='1' stop-color='#FFC46B' stop-opacity='0'/></radialGradient>"
+const NIGHT: str = "Midnight in the city, and one light is still on. Got an idea? Email Harshavardhan."
+
+fn moon(x: f64, y: f64) -> str { "<circle cx='${n(x)}' cy='${n(y)}' r='70' fill='#C7D2FE' opacity='.1'/><circle cx='${n(x)}' cy='${n(y)}' r='30' fill='#EEF2FF'/><circle cx='${n(x - 9.0)}' cy='${n(y - 7.0)}' r='6' fill='#C7D2FE'/><circle cx='${n(x + 10.0)}' cy='${n(y + 9.0)}' r='4' fill='#C7D2FE'/>" }
+
+pub fn night() -> Asset {
+    let b = "<rect width='860' height='380' fill='url(#night)'/>${stars(860.0, 230.0, 120)}${moon(560.0, 84.0)}"
+    b.push(towers(860.0, 380.0, 70.0, 170.0, "#151041", 0.0, 9))
+    b.push(towers(860.0, 380.0, 40.0, 104.0, "#0A0823", 0.4, 14))
+    b.push(lamp(640.0, 128.0, 380.0))
+    b.push(title(38.0, 92.0, "My light's still on.", 46.0, CREAM))
+    b.push(text(41.0, 130.0, "Got messy data, or a wild AI idea?", 19.0, SOFT, 500))
+    b.push("<rect x='40' y='156' width='176' height='50' rx='25' fill='url(#sunset)'/>${text_at(128.0, 187.0, "Email me", 18.0, AUBERGINE, 800, "middle")}")
+    asset("night", 860.0, 380.0, "<g clip-path='url(#r)'>$b</g>", NIGHT, NIGHT_CSS, "$NIGHT_SKY$LAMP$SUNSET")
+}
+
+pub fn night_small() -> Asset {
+    let b = "<rect width='440' height='520' fill='url(#night)'/>${stars(440.0, 330.0, 90)}"
+    b.push(towers(440.0, 520.0, 90.0, 190.0, "#151041", 0.0, 9))
+    b.push(towers(440.0, 520.0, 50.0, 110.0, "#0A0823", 0.4, 14))
+    b.push(lamp(262.0, 270.0, 520.0))
+    b.push(moon(100.0, 292.0))
+    b.push(title(24.0, 76.0, "My light's still on.", 41.0, CREAM))
+    b.push(text(26.0, 114.0, "Got messy data, or a wild AI idea?", 20.0, SOFT, 500))
+    b.push("<rect x='25' y='142' width='190' height='54' rx='27' fill='url(#sunset)'/>${text_at(120.0, 176.0, "Email me", 20.0, AUBERGINE, 800, "middle")}")
+    asset("night-sm", 440.0, 520.0, "<g clip-path='url(#r)'>$b</g>", NIGHT, NIGHT_CSS, "$NIGHT_SKY$LAMP$SUNSET")
+}

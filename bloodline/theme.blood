@@ -9,15 +9,12 @@ pub const EDGE: str = "#35426E"
 pub const WHITE: str = "#FAFAFA"
 pub const SOFT: str = "#CBD5EC"
 pub const MUTED: str = "#98A5C6"
-pub const NIGHT: str = "#1B1240"
 pub const DUSK: str = "#35207A"
 pub const INDIGO: str = "#5B34D6"
 pub const VIOLET: str = "#7C3AED"
 pub const NEON: str = "#A78BFA"
 pub const CYAN: str = "#22D3EE"
 pub const ICE: str = "#A5F3FC"
-/// Heading colour with enough contrast on both GitHub themes.
-pub const HEAD: str = "#8B5CF6"
 pub const PINK: str = "#F472B6"
 pub const TAU: f64 = 6.283185307179586
 
@@ -115,12 +112,5 @@ pub fn stage(w: f64, h: f64, body: str) -> str {
     "<g clip-path='url(#r)'><rect width='${n(w)}' height='${n(h)}' fill='url(#ink)'/>$body</g>$edge"
 }
 
-/// Section heading. These colours stay readable on GitHub's light and dark pages.
-pub fn heading(slug: str, num: str, label: str, sub: str, small: bool) -> Asset {
-    let w = if small { 440.0 } else { 860.0 }
-    let b = "<text x='0' y='38' class='m' font-size='17' font-weight='700' fill='$HEAD'>$num</text>"
-    b.push(title(34.0, 39.0, label, 32.0, HEAD))
-    b.push(text(34.0, 65.0, sub, 15.5, "#7C7C86", 400))
-    b.push("<path d='M0 85H${n(w)}' stroke='#7C7C86' stroke-opacity='.3' stroke-width='2'/><path d='M0 85H${n(w)}' pathLength='100' class='run' stroke='$HEAD' stroke-width='3'/>")
-    asset(if small { "h-$slug-sm" } else { "h-$slug" }, w, 88.0, b, "$label. $sub", "", "")
-}
+/// The violet fade under a chart line.
+const FALL: str = "<linearGradient id='fall' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#A78BFA' stop-opacity='.4'/><stop offset='1' stop-color='#A78BFA' stop-opacity='0'/></linearGradient>"
