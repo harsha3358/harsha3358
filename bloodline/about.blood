@@ -1,0 +1,185 @@
+/// The About section as an AI model card.
+namespace bloodline
+
+const CARD_CSS: str = """
+    .draw{stroke-dasharray:100;animation:draw 2s cubic-bezier(.4,.1,.2,1) .3s both}
+    @keyframes draw{from{stroke-dashoffset:100}}
+    .sweep{animation:turn 5s linear infinite}
+    @keyframes turn{to{transform:rotate(360deg)}}
+    .load{transform-box:fill-box;transform-origin:left;animation:load 2.8s ease-in-out infinite alternate}
+    @keyframes load{0%{transform:scaleX(.2)}50%{transform:scaleX(.95)}100%{transform:scaleX(.55)}}
+    """
+
+/// A titled panel at 0,0.
+fn box_of(w: f64, h: f64, name: str, note: str) -> str {
+    let out = rect(0.5, 0.5, w - 1.0, h - 1.0, 14.0, CARD, LINE)
+    out.push(rect(18.0, 0.0, 44.0, 2.5, 1.0, NEON, "none"))
+    out.push(text(18.0, 32.0, name, 16.0, WHITE, 700))
+    out.push(text_at(w - 18.0, 32.0, note, 13.0, MUTED, 400, "end"))
+    out
+}
+
+fn at(x: f64, y: f64, body: str) -> str { "<g transform='translate(${n(x)} ${n(y)})'>$body</g>" }
+
+fn face(cx: f64, cy: f64, r: f64, photo: str) -> str {
+    let c = "cx='${n(cx)}' cy='${n(cy)}'"
+    let out = "<clipPath id='face'><circle $c r='${n(r)}'/></clipPath><image href='data:image/jpeg;base64,$photo' x='${n(cx - r)}' y='${n(cy - r)}' width='${n(r * 2.0)}' height='${n(r * 2.0)}' clip-path='url(#face)'/>"
+    out.push("<circle $c r='${n(r + 5.0)}' fill='none' stroke='$EDGE' stroke-width='2'/><circle $c r='${n(r + 5.0)}' pathLength='100' class='run' stroke='$NEON' stroke-width='3.5' style='stroke-dasharray:32 68'/>")
+    out
+}
+
+fn identity(w: f64, photo: str) -> str {
+    let out = rect(0.5, 0.5, w - 1.0, 119.0, 14.0, CARD, LINE)
+    out.push(face(66.0, 60.0, 40.0, photo))
+    out.push(title(128.0, 52.0, if w > 500.0 { "Harshavardhan Reddy" } else { "Harshavardhan" }, 27.0, WHITE))
+    out.push(text(128.0, 78.0, "AI Engineer at Yukty AI", 17.0, CYAN, 600))
+    out.push(text(128.0, 100.0, if w > 500.0 { "Kadapa, India. B.Tech CSE (AI & DE), LPU" } else { "Kadapa, India" }, 14.0, MUTED, 400))
+    if w > 500.0 {
+        out.push("<circle cx='612' cy='42' r='5' fill='$NEON' class='blink'/>")
+        out.push(text(626.0, 47.0, "Online", 15.0, WHITE, 600))
+        out.push(text(607.0, 76.0, "Agents, data pipelines,", 14.5, SOFT, 400))
+        out.push(text(607.0, 97.0, "local AI", 14.5, SOFT, 400))
+    }
+    out
+}
+
+fn boot(w: f64, size: f64) -> str {
+    let rows: Vec<(str, str)> = [
+        ("base", "B.Tech CSE, AI & Data Eng, LPU"),
+        ("tuned", "AI & Data intern, Futurense"),
+        ("trained", "45+ repos, shipping weekly"),
+        ("weights", "Python, SQL, LLMs, pipelines"),
+        ("deployed", "AI Engineer @ Yukty AI"),
+        ("goal", "raw data in, working AI out"),
+    ]
+    let out = box_of(w, 262.0, "Boot log", "~/harsha")
+    out.push(mono(18.0, 66.0, "$ load harsha --role ai+data", size, CYAN))
+    for i in 0..rows.len() {
+        let y = 94.0 + i.to_f64() * 26.0
+        out.push("<g class='in' style='animation-delay:${n(0.3 + i.to_f64() * 0.3)}s'>${mono(18.0, y, "✓", size, NEON)}${mono(38.0, y, rows[i].0, size, MUTED)}${mono(38.0 + size * 5.6, y, rows[i].1, size, if i == 4 { ICE } else { SOFT })}</g>")
+    }
+    out.push("<rect x='18' y='238' width='9' height='${n(size + 1.0)}' fill='$NEON' class='blink'/>")
+    out
+}
+
+fn processes(w: f64) -> str {
+    let rows: Vec<(str, str)> = [
+        ("Truxlo", "plans truck routes"),
+        ("Social Autopilot", "one checked post a day"),
+        ("JARVIS", "offline voice assistant"),
+        ("AURA", "remembers decisions"),
+    ]
+    let out = box_of(w, 262.0, "Running now", "4 processes")
+    for i in 0..rows.len() {
+        let y = 72.0 + i.to_f64() * 50.0
+        out.push("<circle cx='24' cy='${n(y - 5.0)}' r='4.5' fill='$NEON' class='blink' style='animation-delay:-${n(i.to_f64() * 0.4)}s'/>")
+        out.push(text(40.0, y, rows[i].0, 16.0, WHITE, 600))
+        out.push(text(40.0, y + 19.0, rows[i].1, 13.5, MUTED, 400))
+        out.push(rect(w - 88.0, y - 8.0, 70.0, 6.0, 3.0, LINE, "none"))
+        out.push("<rect x='${n(w - 88.0)}' y='${n(y - 8.0)}' width='70' height='6' rx='3' fill='url(#hot)' class='load' style='animation-delay:-${n(i.to_f64() * 0.9)}s'/>")
+    }
+    out
+}
+
+fn radar(w: f64) -> str {
+    let axes: Vec<(str, f64)> = [("Pipelines", 0.90), ("LLMs, agents", 0.95), ("Deep learning", 0.80), ("Backend", 0.85), ("Cloud", 0.70), ("Automation", 0.92)]
+    let cx = w / 2.0
+    let cy = 158.0
+    let r = 78.0
+    let out = box_of(w, 280.0, "Capabilities", "self-assessed")
+    let shape = ""
+    let marks = ""
+    for ring in 1..5 {
+        let pts = ""
+        for k in 0..6 {
+            let a = k.to_f64() / 6.0 * TAU - TAU / 4.0
+            let q = r * ring.to_f64() / 4.0
+            pts.push("${n(cx + q * std.f64.cos(a))},${n(cy + q * std.f64.sin(a))} ")
+        }
+        out.push("<polygon points='$pts' fill='none' stroke='$EDGE' stroke-opacity='.8'/>")
+    }
+    for k in 0..6 {
+        let a = k.to_f64() / 6.0 * TAU - TAU / 4.0
+        let x = std.f64.cos(a)
+        let y = std.f64.sin(a)
+        let q = r * axes[k].1
+        out.push("<path d='M${n(cx)} ${n(cy)}L${n(cx + r * x)} ${n(cy + r * y)}' stroke='$EDGE'/>")
+        shape.push(if k == 0 { "M" } else { "L" })
+        shape.push("${n(cx + q * x)} ${n(cy + q * y)}")
+        marks.push("<circle cx='${n(cx + q * x)}' cy='${n(cy + q * y)}' r='4.5' fill='$INK' stroke='$ICE' stroke-width='2.2'/>")
+        let anchor = if k % 3 == 0 { "middle" } else if k < 3 { "start" } else { "end" }
+        out.push(text_at(cx + (r + 13.0) * x, cy + (r + 17.0) * y + 4.0, axes[k].0, 13.5, SOFT, 400, anchor))
+    }
+    out.push("<g class='sweep' style='transform-origin:${n(cx)}px ${n(cy)}px'><path d='M${n(cx)} ${n(cy)}V${n(cy - r)}A${n(r)} ${n(r)} 0 0 1 ${n(cx + r * 0.707)} ${n(cy - r * 0.707)}Z' fill='$NEON' fill-opacity='.2'/></g>")
+    out.push("<path d='${shape}Z' fill='$VIOLET' fill-opacity='.32'/><path d='${shape}Z' pathLength='100' fill='none' stroke='$NEON' stroke-width='2.6' stroke-linejoin='round' class='draw'/>$marks")
+    out
+}
+
+fn loss(w: f64) -> str {
+    let rnd = Rng.new(3)
+    let x0 = 26.0
+    let x1 = w - 24.0
+    let line = ""
+    let marks = ""
+    for i in 0..61 {
+        let t = i.to_f64() / 60.0
+        let v = 0.08 + 0.85 * std.f64.exp(t * -3.2) + (rnd.next() - 0.5) * 0.07 * (1.0 - t * 0.6)
+        let x = x0 + t * (x1 - x0)
+        let y = 236.0 - v * 170.0
+        line.push(if i == 0 { "M" } else { "L" })
+        line.push("${n(x)} ${n(y)}")
+        let note = if i == 7 { "first ML model" } else if i == 32 { "internship" } else if i == 57 { "agents in production" } else { "" }
+        if !note.is_empty() {
+            let anchor = if i > 50 { "end" } else { "start" }
+            marks.push("<path d='M${n(x)} ${n(y)}v${if i == 32 { "-66" } else { "-36" }}' stroke='$ICE' stroke-dasharray='2 4'/><circle cx='${n(x)}' cy='${n(y)}' r='4.5' fill='#fff'/>")
+            marks.push(text_at(if i > 50 { x + 6.0 } else { x + 7.0 }, y - (if i == 32 { 72.0 } else { 42.0 }), note, 13.5, WHITE, 600, anchor))
+        }
+    }
+    let out = box_of(w, 280.0, "Training loss", "illustrative")
+    for k in 0..4 { out.push("<path d='M26 ${n(66.0 + k.to_f64() * 56.6)}H${n(x1)}' stroke='$LINE' stroke-dasharray='3 5'/>") }
+    for k in 0..4 { out.push(text_at(x0 + 14.0 + k.to_f64() * (x1 - x0 - 28.0) / 3.0, 262.0, "${2023 + k}", 13.0, MUTED, 400, "middle")) }
+    out.push("<path d='${line}L${n(x1)} 236L26 236Z' fill='url(#fall)'/><path d='$line' fill='none' stroke='$VIOLET' stroke-opacity='.3' stroke-width='9' stroke-linejoin='round'/>")
+    out.push("<path d='$line' pathLength='100' fill='none' stroke='url(#hot)' stroke-width='3' stroke-linejoin='round' class='draw'/>$marks")
+    out
+}
+
+fn bench(x: f64, y: f64, w: f64, i: u64) -> str {
+    let rows: Vec<(str, str, str)> = [
+        ("30%", "faster data processing", "Futurense internship"),
+        ("0.41", "ROUGE-L, medical reports", "Medical Report NER"),
+        ("8", "checks before each post", "Social Autopilot"),
+        ("25+", "AI news feeds a week", "AI Weekly Monitor"),
+        ("0", "cloud calls needed", "JARVIS, fully local"),
+        ("40%", "better fleet tracking", "Truxlo"),
+    ]
+    let b = rect(0.5, 0.5, w - 1.0, 107.0, 14.0, CARD, LINE)
+    b.push(title(18.0, 46.0, rows[i].0, 36.0, NEON))
+    b.push(text(18.0, 70.0, rows[i].1, 14.5, WHITE, 600))
+    b.push(text(18.0, 90.0, rows[i].2, 13.0, MUTED, 400))
+    at(x, y, b)
+}
+
+const ABOUT: str = "Harshavardhan Reddy as an AI model card. AI Engineer at Yukty AI, B.Tech CSE in AI and Data Engineering at LPU, ex Futurense intern. Capabilities, running projects, learning curve and results: 30% faster data processing, 0.41 ROUGE-L, 8 checks per post, 25+ news feeds a week, 0 cloud calls for JARVIS, 40% better fleet tracking."
+const FALL: str = "<linearGradient id='fall' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#A78BFA' stop-opacity='.4'/><stop offset='1' stop-color='#A78BFA' stop-opacity='0'/></linearGradient>"
+
+pub fn about(photo: str) -> Asset {
+    let b = "<circle cx='760' cy='60' r='420' fill='url(#glow)' opacity='.5'/>"
+    b.push(at(20.0, 20.0, identity(820.0, photo)))
+    b.push(at(20.0, 152.0, boot(458.0, 14.5)))
+    b.push(at(490.0, 152.0, processes(350.0)))
+    b.push(at(20.0, 426.0, radar(350.0)))
+    b.push(at(382.0, 426.0, loss(458.0)))
+    for i in 0..6 { b.push(bench(20.0 + (i % 3).to_f64() * 277.0, 718.0 + (i / 3).to_f64() * 120.0, 266.0, i)) }
+    asset("about", 860.0, 966.0, stage(860.0, 966.0, b), ABOUT, CARD_CSS, FALL)
+}
+
+pub fn about_small(photo: str) -> Asset {
+    let b = "<circle cx='380' cy='60' r='320' fill='url(#glow)' opacity='.5'/>"
+    b.push(at(16.0, 16.0, identity(408.0, photo)))
+    b.push(at(16.0, 148.0, boot(408.0, 13.6)))
+    b.push(at(16.0, 422.0, processes(408.0)))
+    b.push(at(16.0, 696.0, radar(408.0)))
+    b.push(at(16.0, 988.0, loss(408.0)))
+    for i in 0..6 { b.push(bench(16.0 + (i % 2).to_f64() * 209.0, 1280.0 + (i / 2).to_f64() * 119.0, 199.0, i)) }
+    asset("about-sm", 440.0, 1642.0, stage(440.0, 1642.0, b), ABOUT, CARD_CSS, FALL)
+}

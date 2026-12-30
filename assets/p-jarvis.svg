@@ -1,53 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="580" height="250" viewBox="0 0 580 250" role="img" aria-label="MARK XL · JARVIS: A voice assistant that runs fully on your own computer. Listens, thinks, acts. No cloud. Built with Whisper, Ollama, tool calling, TTS.">
-<title>MARK XL · JARVIS: A voice assistant that runs fully on your own computer. Listens, thinks, acts. No cloud. Built with Whisper, Ollama, tool calling, TTS.</title>
-<style>
-  .sans { font-family: 'Segoe UI', Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif; }
-  .mono { font-family: 'JetBrains Mono', 'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace; }
-  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
-
-  .sweep { animation: sweep 4s ease-in-out infinite; }
-  @keyframes sweep { 0% { transform: translateX(-200px); } 60%,100% { transform: translateX(780px); } }
-  .live { animation: blink 1.8s ease-in-out infinite; }
-  @keyframes blink { 50% { opacity: .3; } }
-</style>
-<defs>
-  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#060A13"/><stop offset="1" stop-color="#0B1222"/>
-  </linearGradient>
-  <linearGradient id="brand" x1="0" y1="0" x2="1" y2="0">
-    <stop offset="0" stop-color="#22D3EE"/><stop offset="0.5" stop-color="#818CF8"/><stop offset="1" stop-color="#A78BFA"/>
-  </linearGradient>
-  <linearGradient id="brandShift" x1="0" y1="0" x2="1" y2="0" gradientUnits="objectBoundingBox">
-    <stop offset="0" stop-color="#22D3EE"/><stop offset="0.35" stop-color="#818CF8"/>
-    <stop offset="0.65" stop-color="#A78BFA"/><stop offset="1" stop-color="#22D3EE"/>
-    <animateTransform attributeName="gradientTransform" type="translate" values="-1 0; 0 0" dur="6s" repeatCount="indefinite"/>
-  </linearGradient>
-  <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
-    <path d="M32 0H0V32" fill="none" stroke="#1E293B" stroke-width="1" opacity="0.55"/>
-  </pattern>
-  <clipPath id="round"><rect width="580" height="250" rx="18"/></clipPath>
-
-  <linearGradient id="shine" x1="0" y1="0" x2="1" y2="0">
-    <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
-  </linearGradient>
-  <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
-    <stop offset="0" stop-color="#C084FC"/><stop offset="1" stop-color="#A78BFA"/>
-  </linearGradient></defs>
-<g clip-path="url(#round)">
-  <rect width="580" height="250" fill="url(#bg)"/>
-  <rect width="580" height="250" fill="url(#grid)"/>
-  
-  <rect width="580" height="4" fill="url(#accent)"/>
-  <rect x="0" y="0" width="160" height="4" fill="url(#shine)" class="sweep" opacity=".8"/>
-  <rect x="28" y="30" width="91" height="26" rx="6" fill="#C084FC" fill-opacity=".14" stroke="#C084FC" stroke-opacity=".5"/>
-  <text x="40" y="48" class="mono" font-size="12" letter-spacing="1.5" font-weight="700" fill="#C084FC">LOCAL AI</text>
-  <rect x="427" y="30" width="125" height="26" rx="13" fill="#FBBF24" fill-opacity=".12" stroke="#FBBF24" stroke-opacity=".5"/>
-  <circle cx="442" cy="43" r="4" fill="#FBBF24" class="live"/>
-  <text x="452" y="47.5" class="mono" font-size="12" fill="#FBBF24">Private repo</text>
-  <text x="28" y="94" class="sans" font-size="26" font-weight="700" fill="#F1F5F9">MARK XL · JARVIS</text>
-  <text x="28" y="124" class="sans" font-size="16" fill="#CBD5E1">A voice assistant that runs fully on your own</text><text x="28" y="148" class="sans" font-size="16" fill="#CBD5E1">computer. Listens, thinks, acts. No cloud.</text>
-  <rect x="28" y="196" width="74" height="28" rx="14" fill="#0B1222" stroke="#334155"/><text x="65" y="215" class="mono" font-size="12" fill="#CBD5E1" text-anchor="middle">Whisper</text><rect x="109.80000000000001" y="196" width="66" height="28" rx="14" fill="#0B1222" stroke="#334155"/><text x="143" y="215" class="mono" font-size="12" fill="#CBD5E1" text-anchor="middle">Ollama</text><rect x="184.20000000000002" y="196" width="111" height="28" rx="14" fill="#0B1222" stroke="#334155"/><text x="240" y="215" class="mono" font-size="12" fill="#CBD5E1" text-anchor="middle">tool calling</text><rect x="303.0" y="196" width="44" height="28" rx="14" fill="#0B1222" stroke="#334155"/><text x="325" y="215" class="mono" font-size="12" fill="#CBD5E1" text-anchor="middle">TTS</text>
-
-</g>
-<rect x="0.5" y="0.5" width="579" height="249" rx="18" fill="none" stroke="#334155"/>
+<svg xmlns='http://www.w3.org/2000/svg' width='424' height='298' viewBox='0 0 424 298' role='img' aria-label='MARK XL JARVIS: A voice assistant that runs fully on your own computer. No cloud. Built with Whisper, Ollama, tool calling, TTS.'><title>MARK XL JARVIS: A voice assistant that runs fully on your own computer. No cloud. Built with Whisper, Ollama, tool calling, TTS.</title><style>text{font-family:Inter,"Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+.m{font-family:"JetBrains Mono","Cascadia Code",Consolas,"SF Mono",Menlo,monospace}
+.flow{fill:none;stroke-linecap:round;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:var(--step)}}
+.run{fill:none;stroke-linecap:round;stroke-dasharray:14 86;animation:run 3.2s linear infinite}
+@keyframes run{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+.blink{animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}
+.in{animation:in .7s cubic-bezier(.16,1,.3,1) both}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.run{stroke-dasharray:none}}.s{animation:show 6s ease infinite both}
+@keyframes show{0%{opacity:0;transform:translateY(5px)}7%,88%{opacity:1;transform:none}97%,100%{opacity:0;transform:none}}
+.bar{transform-box:fill-box;transform-origin:center;animation:bar 1s ease-in-out infinite alternate}
+@keyframes bar{from{transform:scaleY(.18)}to{transform:scaleY(1)}}
+.scan{animation:scan 5s linear infinite}
+@keyframes scan{from{transform:translateX(0)}to{transform:translateX(var(--to))}}
+.ping{transform-box:fill-box;transform-origin:center;animation:ping 2.4s ease-out infinite}
+@keyframes ping{from{transform:scale(.4);opacity:1}to{transform:scale(2.6);opacity:0}}
+.draw{stroke-dasharray:100;animation:draw 6s ease-out infinite}
+@keyframes draw{0%{stroke-dashoffset:100}55%,100%{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.ping{opacity:.3}}</style><defs><linearGradient id='ink' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#000'/><stop offset='1' stop-color='#0B0A24'/></linearGradient><linearGradient id='hot' x1='0' x2='1'><stop offset='0' stop-color='#7C3AED'/><stop offset='1' stop-color='#A5F3FC'/></linearGradient><radialGradient id='glow'><stop offset='0' stop-color='#A78BFA' stop-opacity='.55'/><stop offset='.45' stop-color='#5B34D6' stop-opacity='.2'/><stop offset='1' stop-color='#35207A' stop-opacity='0'/></radialGradient><linearGradient id='fall' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#A78BFA' stop-opacity='.4'/><stop offset='1' stop-color='#A78BFA' stop-opacity='0'/></linearGradient><clipPath id='r'><rect width='424' height='288' rx='16'/></clipPath></defs>
+<g clip-path='url(#r)'><rect width='424' height='288' fill='url(#ink)'/><rect width='424' height='156' fill='#070A18'/><ellipse cx='212' cy='78' rx='240' ry='110' fill='url(#glow)' opacity='.55'/><g fill='#A78BFA'><rect x='24' y='59' width='6' height='14' rx='3' class='bar' style='animation-duration:0.61s;animation-delay:-0.35s' fill='#A5F3FC'/><rect x='35.2' y='56.54' width='6' height='18.92' rx='3' class='bar' style='animation-duration:0.6s;animation-delay:-0.72s'/><rect x='46.4' y='51.3' width='6' height='29.4' rx='3' class='bar' style='animation-duration:0.66s;animation-delay:-0.74s'/><rect x='57.6' y='47.96' width='6' height='36.08' rx='3' class='bar' style='animation-duration:0.5s;animation-delay:-0.03s'/><rect x='68.8' y='48.58' width='6' height='34.85' rx='3' class='bar' style='animation-duration:0.44s;animation-delay:-0.38s'/><rect x='80' y='40.04' width='6' height='51.92' rx='3' class='bar' style='animation-duration:0.7s;animation-delay:-0.11s' fill='#A5F3FC'/><rect x='91.2' y='39.23' width='6' height='53.54' rx='3' class='bar' style='animation-duration:0.51s;animation-delay:-0.8s'/><rect x='102.4' y='44.51' width='6' height='42.97' rx='3' class='bar' style='animation-duration:0.86s;animation-delay:-0.3s'/><rect x='113.6' y='45.13' width='6' height='41.74' rx='3' class='bar' style='animation-duration:0.84s;animation-delay:-0.26s'/><rect x='124.8' y='39.5' width='6' height='53' rx='3' class='bar' style='animation-duration:0.55s;animation-delay:-0.91s'/><rect x='136' y='41.97' width='6' height='48.06' rx='3' class='bar' style='animation-duration:0.81s;animation-delay:-0.12s' fill='#A5F3FC'/><rect x='147.2' y='35.23' width='6' height='61.54' rx='3' class='bar' style='animation-duration:0.89s;animation-delay:-0.84s'/><rect x='158.4' y='39.66' width='6' height='52.68' rx='3' class='bar' style='animation-duration:0.92s;animation-delay:-0.38s'/><rect x='169.6' y='30.08' width='6' height='71.83' rx='3' class='bar' style='animation-duration:0.63s;animation-delay:-0.05s'/><rect x='180.8' y='39.91' width='6' height='52.18' rx='3' class='bar' style='animation-duration:0.43s;animation-delay:-0.44s'/><rect x='192' y='31.59' width='6' height='68.83' rx='3' class='bar' style='animation-duration:0.87s;animation-delay:-0.42s' fill='#A5F3FC'/><rect x='203.2' y='38.84' width='6' height='54.31' rx='3' class='bar' style='animation-duration:0.59s;animation-delay:-0.49s'/><rect x='214.4' y='34.23' width='6' height='63.55' rx='3' class='bar' style='animation-duration:0.5s;animation-delay:-0.14s'/><rect x='225.6' y='31.27' width='6' height='69.46' rx='3' class='bar' style='animation-duration:0.8s;animation-delay:-0.38s'/><rect x='236.8' y='24.41' width='6' height='83.18' rx='3' class='bar' style='animation-duration:0.84s;animation-delay:-0.15s'/><rect x='248' y='26.78' width='6' height='78.44' rx='3' class='bar' style='animation-duration:0.59s;animation-delay:-0.44s' fill='#A5F3FC'/><rect x='259.2' y='36.09' width='6' height='59.81' rx='3' class='bar' style='animation-duration:0.56s;animation-delay:-0.28s'/><rect x='270.4' y='33.26' width='6' height='65.49' rx='3' class='bar' style='animation-duration:0.86s;animation-delay:-0.25s'/><rect x='281.6' y='28.79' width='6' height='74.42' rx='3' class='bar' style='animation-duration:0.69s;animation-delay:-0.93s'/><rect x='292.8' y='33.85' width='6' height='64.31' rx='3' class='bar' style='animation-duration:0.81s;animation-delay:-0.56s'/><rect x='304' y='39.65' width='6' height='52.69' rx='3' class='bar' style='animation-duration:0.45s;animation-delay:-0.45s' fill='#A5F3FC'/><rect x='315.2' y='40.88' width='6' height='50.25' rx='3' class='bar' style='animation-duration:0.85s;animation-delay:-0.02s'/><rect x='326.4' y='45.72' width='6' height='40.56' rx='3' class='bar' style='animation-duration:0.71s;animation-delay:-0.21s'/><rect x='337.6' y='45.24' width='6' height='41.51' rx='3' class='bar' style='animation-duration:0.6s;animation-delay:-0.24s'/><rect x='348.8' y='47.25' width='6' height='37.51' rx='3' class='bar' style='animation-duration:0.87s;animation-delay:-0.78s'/><rect x='360' y='49.86' width='6' height='32.28' rx='3' class='bar' style='animation-duration:0.56s;animation-delay:-0.92s' fill='#A5F3FC'/><rect x='371.2' y='54.15' width='6' height='23.71' rx='3' class='bar' style='animation-duration:0.86s;animation-delay:-0.06s'/><rect x='382.4' y='55.79' width='6' height='20.41' rx='3' class='bar' style='animation-duration:0.6s;animation-delay:-0.79s'/><rect x='393.6' y='59' width='6' height='14' rx='3' class='bar' style='animation-duration:0.46s;animation-delay:-0.27s'/></g><g class='s' style='animation-delay:0.3s'><circle cx='28' cy='133' r='4.5' fill='#A78BFA'/><text x='39' y='138' font-size='14.5' font-weight='600' fill='#FAFAFA'>listens</text></g><g class='s' style='animation-delay:1.1s'><circle cx='122' cy='133' r='4.5' fill='#A78BFA'/><text x='133' y='138' font-size='14.5' font-weight='600' fill='#FAFAFA'>thinks</text></g><g class='s' style='animation-delay:1.9s'><circle cx='210' cy='133' r='4.5' fill='#A78BFA'/><text x='221' y='138' font-size='14.5' font-weight='600' fill='#FAFAFA'>acts</text></g><g class='s' style='animation-delay:2.7s'><circle cx='280' cy='133' r='4.5' fill='#A78BFA'/><text x='291' y='138' font-size='14.5' font-weight='600' fill='#FAFAFA'>stays offline</text></g><path d='M0 156H424' stroke='#1E2745'/><text x='20' y='192' font-size='23' font-weight='800' fill='#FAFAFA' letter-spacing='-0.69'>MARK XL JARVIS</text><text x='404' y='191' text-anchor='end' font-size='14' font-weight='600' fill='#A5F3FC'><tspan fill='#22D3EE' class='blink'>● </tspan>Private repo</text><text x='20' y='219' font-size='15.5' font-weight='400' fill='#CBD5EC'>A voice assistant that runs fully on your</text><text x='20' y='240' font-size='15.5' font-weight='400' fill='#CBD5EC'>own computer. No cloud.</text><text x='20' y='268' class='m' font-size='13' fill='#22D3EE'>Whisper, Ollama, tool calling, TTS</text></g><rect x='0.5' y='0.5' width='423' height='287' rx='16' fill='none' stroke='#1E2745'/>
 </svg>

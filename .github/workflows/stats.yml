@@ -10,24 +10,24 @@ permissions:
 
 jobs:
   stats:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/blood
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Draw assets/stats.svg
+      - name: Draw the activity card
+        working-directory: bloodline
         env:
           # Add a STATS_TOKEN secret (a token that can read your private repos) to count them too
-          GITHUB_TOKEN: ${{ secrets.STATS_TOKEN || secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.STATS_TOKEN || secrets.GITHUB_TOKEN }}
           INCLUDE_PRIVATE: ${{ secrets.STATS_TOKEN != '' && '1' || '0' }}
-        run: python scripts/stats.py
+        run: |
+          sh stats.sh
+          blood run bloodline.main -- stats
 
       - name: Commit if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/stats.svg
+          git add assets/stats.svg assets/stats-sm.svg
           git diff --cached --quiet || (git commit -m "Update stats card" && git push)

@@ -1,0 +1,219 @@
+/// Project cards. Each one plays a small demo of what the product does.
+namespace bloodline
+
+const DEMO_CSS: str = """
+    .s{animation:show 6s ease infinite both}
+    @keyframes show{0%{opacity:0;transform:translateY(5px)}7%,88%{opacity:1;transform:none}97%,100%{opacity:0;transform:none}}
+    .bar{transform-box:fill-box;transform-origin:center;animation:bar 1s ease-in-out infinite alternate}
+    @keyframes bar{from{transform:scaleY(.18)}to{transform:scaleY(1)}}
+    .scan{animation:scan 5s linear infinite}
+    @keyframes scan{from{transform:translateX(0)}to{transform:translateX(var(--to))}}
+    .ping{transform-box:fill-box;transform-origin:center;animation:ping 2.4s ease-out infinite}
+    @keyframes ping{from{transform:scale(.4);opacity:1}to{transform:scale(2.6);opacity:0}}
+    .draw{stroke-dasharray:100;animation:draw 6s ease-out infinite}
+    @keyframes draw{0%{stroke-dashoffset:100}55%,100%{stroke-dashoffset:0}}
+    @media (prefers-reduced-motion:reduce){.ping{opacity:.3}}
+    """
+
+/// Wraps a piece of a demo so it appears `after` seconds into each six-second loop.
+fn show(after: f64, body: str) -> str { "<g class='s' style='animation-delay:${n(after)}s'>$body</g>" }
+
+fn bubble(x: f64, y: f64, w: f64, s: str, hot: bool) -> str {
+    let out = rect(x, y, w, 30.0, 9.0, if hot { DUSK } else { "#161D38" }, if hot { NEON } else { EDGE })
+    out.push(text(x + 12.0, y + 20.0, s, 14.0, WHITE, 500))
+    out
+}
+
+fn aura() -> str {
+    let out = ""
+    let pts: [(f64, f64); 7] = [(318.0, 78.0), (262.0, 46.0), (374.0, 42.0), (388.0, 104.0), (330.0, 128.0), (264.0, 112.0), (320.0, 26.0)]
+    for i in 1..7 { out.push(wire("M${n(pts[i].0)} ${n(pts[i].1)}L318 78", NEON, 2.0, i.to_f64() * 0.5)) }
+    for i in 1..7 { out.push("<circle cx='${n(pts[i].0)}' cy='${n(pts[i].1)}' r='${n(5.0 + (i % 3).to_f64())}' fill='$DUSK' stroke='$CYAN' stroke-width='2'/>") }
+    out.push("<circle cx='318' cy='78' r='16' fill='none' stroke='$NEON' class='ping'/><circle cx='318' cy='78' r='13' fill='$VIOLET' stroke='$ICE' stroke-width='2.5'/>")
+    out.push(show(0.2, bubble(20.0, 28.0, 196.0, "Why did I pick Postgres?", false)))
+    out.push(show(1.4, bubble(20.0, 66.0, 204.0, "You wanted one database", true)))
+    out.push(show(2.2, bubble(20.0, 104.0, 172.0, "for data and vectors.", true)))
+    out
+}
+
+fn jarvis() -> str {
+    let rnd = Rng.new(11)
+    let out = "<g fill='$NEON'>"
+    for i in 0..34 {
+        let t = (i.to_f64() - 16.5) / 16.5
+        let h = 14.0 + 74.0 * (1.0 - t * t) * rnd.uniform(0.5, 1.0)
+        out.push("<rect x='${n(24.0 + i.to_f64() * 11.2)}' y='${n(66.0 - h / 2.0)}' width='6' height='${n(h)}' rx='3' class='bar' style='animation-duration:${n(rnd.uniform(0.4, 0.95))}s;animation-delay:-${n(rnd.next())}s'${if i % 5 == 0 { " fill='$ICE'" } else { "" }}/>")
+    }
+    out.push("</g>")
+    let steps: [str; 4] = ["listens", "thinks", "acts", "stays offline"]
+    let xs: [f64; 4] = [28.0, 122.0, 210.0, 280.0]
+    for i in 0..4 { out.push(show(0.3 + i.to_f64() * 0.8, "<circle cx='${n(xs[i])}' cy='133' r='4.5' fill='$NEON'/>${text(xs[i] + 11.0, 138.0, steps[i], 14.5, WHITE, 600)}")) }
+    out
+}
+
+fn autopilot() -> str {
+    let out = wire("M24 60H400", NEON, 3.0, 0.0)
+    for i in 0..8 {
+        let x = 44.0 + i.to_f64() * 48.0
+        out.push("<circle cx='${n(x)}' cy='60' r='16' fill='$CARD' stroke='$EDGE' stroke-width='2'/>")
+        out.push(show(0.2 + i.to_f64() * 0.32, "<circle cx='${n(x)}' cy='60' r='16' fill='$VIOLET' stroke='$ICE' stroke-width='2'/><path d='M${n(x - 6.0)} 60l4.5 5l8 -10' fill='none' stroke='#fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/>"))
+    }
+    out.push(text(24.0, 28.0, "8 checks before it can post", 14.5, SOFT, 600))
+    out.push(show(3.0, "${rect(24.0, 98.0, 376.0, 42.0, 10.0, DUSK, NEON)}${text(40.0, 124.0, "Posted to LinkedIn and X", 15.5, WHITE, 700)}${text_at(386.0, 124.0, "once a day", 14.0, ICE, 400, "end")}"))
+    out
+}
+
+fn weekly() -> str {
+    let out = ""
+    for i in 0..9 {
+        let y = 18.0 + i.to_f64() * 14.5
+        let d = "M20 ${n(y)}C130 ${n(y)} 140 76 216 76"
+        out.push("<path d='$d' fill='none' stroke='$INDIGO' stroke-opacity='.5'/>")
+        out.push(flow(d, 4.0, 34.0, if i % 3 == 0 { ICE } else { NEON }, 1.0 + (i % 4).to_f64() * 0.2, i.to_f64() * 5.0))
+    }
+    out.push("<circle cx='216' cy='76' r='26' fill='$DUSK' stroke='$NEON' stroke-width='2.5'/>${text_at(216.0, 82.0, "25+", 17.0, WHITE, 800, "middle")}")
+    out.push(wire("M242 76H286", ICE, 3.0, 0.0))
+    out.push(rect(286.0, 16.0, 116.0, 124.0, 9.0, "#F4F4F5", "#fff"))
+    out.push(text(298.0, 38.0, "This week", 14.0, "#18181B", 800))
+    for i in 0..5 { out.push(show(0.4 + i.to_f64() * 0.5, "<rect x='298' y='${n(50.0 + i.to_f64() * 17.0)}' width='${n(90.0 - (i % 3).to_f64() * 18.0)}' height='8' rx='4' fill='${if i == 0 { VIOLET } else { MUTED }}'/>")) }
+    out
+}
+
+fn weather() -> str {
+    let line = ""
+    for i in 0..45 {
+        let t = i.to_f64()
+        let y = 78.0 - 30.0 * std.f64.sin(t * 0.42) - 11.0 * std.f64.sin(t * 1.1 + 1.0)
+        line.push(if i == 0 { "M" } else { "L" })
+        line.push("${n(20.0 + t * 8.64)} ${n(y)}")
+    }
+    let out = ""
+    for k in 0..5 { out.push("<path d='M20 ${n(24.0 + k.to_f64() * 28.0)}H404' stroke='$LINE'/>") }
+    out.push("<path d='${line}V138H20Z' fill='url(#fall)'/><path d='$line' fill='none' stroke='$VIOLET' stroke-width='3' stroke-linejoin='round'/>")
+    out.push("<path d='$line' pathLength='100' class='run' stroke='#fff' stroke-width='4'/><path d='M20 18V138' stroke='$ICE' stroke-width='1.5' class='scan' style='--to:384px'/>")
+    out
+}
+
+fn rag() -> str {
+    let out = show(0.1, bubble(20.0, 20.0, 218.0, "What does page 12 say?", false))
+    for i in 0..40 {
+        let x = 20.0 + (i % 10).to_f64() * 22.6
+        let y = 64.0 + (i / 10).to_f64() * 20.0
+        out.push(rect(x, y, 17.0, 14.0, 3.0, "#161D38", EDGE))
+        if i == 7 || i == 14 || i == 32 { out.push(show(1.0 + i.to_f64() * 0.02, "${rect(x, y, 17.0, 14.0, 3.0, NEON, "#fff")}${wire("M${n(x + 17.0)} ${n(y + 7.0)}C${n(x + 60.0)} ${n(y + 7.0)} 240 78 272 78", ICE, 2.0, 0.0)}")) }
+    }
+    out.push(rect(272.0, 40.0, 132.0, 78.0, 10.0, DUSK, NEON))
+    out.push(show(2.0, "${text(286.0, 64.0, "Answer", 14.5, WHITE, 700)}<path d='M286 80H388M286 96H362' stroke='$ICE' stroke-width='6' stroke-linecap='round'/>"))
+    out.push(text_at(338.0, 137.0, "with its sources", 13.5, MUTED, 400, "middle"))
+    out
+}
+
+/// A detected term: its box appears `after` seconds in.
+fn mark(x: f64, y: f64, w: f64, after: f64) -> str { show(after, rect(x, y - 17.0, w, 24.0, 5.0, VIOLET, ICE)) }
+
+fn medical() -> str {
+    let out = rect(20.0, 14.0, 384.0, 128.0, 10.0, "#0F152C", EDGE)
+    out.push(mark(142.0, 48.0, 74.0, 0.6))
+    out.push(mark(98.0, 82.0, 86.0, 1.4))
+    out.push(text(36.0, 48.0, "Patient has", 16.0, SOFT, 400))
+    out.push(text(150.0, 48.0, "asthma", 16.0, WHITE, 700))
+    out.push(text(36.0, 82.0, "Given", 16.0, SOFT, 400))
+    out.push(text(106.0, 82.0, "salbutamol", 14.0, WHITE, 700))
+    out.push(text(196.0, 82.0, "twice a day.", 16.0, SOFT, 400))
+    out.push(show(0.9, text(232.0, 48.0, "disease", 14.0, ICE, 600)))
+    out.push(show(1.7, text(300.0, 82.0, "drug", 14.0, ICE, 600)))
+    out.push(show(2.6, "${text(36.0, 120.0, "Summary:", 15.0, CYAN, 700)}${text(110.0, 120.0, "asthma, inhaler prescribed.", 15.0, WHITE, 500)}"))
+    out
+}
+
+fn reel() -> str {
+    let rnd = Rng.new(29)
+    let out = ""
+    for i in 0..64 {
+        let quiet = (i > 17 && i < 25) || (i > 43 && i < 49)
+        let h = if quiet { 4.0 } else { rnd.uniform(14.0, 66.0) }
+        out.push("<rect x='${n(20.0 + i.to_f64() * 6.0)}' y='${n(60.0 - h / 2.0)}' width='3.6' height='${n(h)}' rx='1.8' fill='${if quiet { MUTED } else { VIOLET }}'/>")
+    }
+    out.push(show(1.6, "${rect(125.0, 22.0, 48.0, 76.0, 6.0, "none", ICE)}${text_at(149.0, 118.0, "silence", 14.0, ICE, 600, "middle")}"))
+    out.push(show(3.5, "${rect(281.0, 22.0, 36.0, 76.0, 6.0, "none", ICE)}${text_at(299.0, 118.0, "broken caption", 14.0, ICE, 600, "middle")}"))
+    out.push("<g class='scan' style='--to:384px;animation-duration:6s'><path d='M20 14V104' stroke='#fff' stroke-width='2'/><path d='M14 10h12l-6 8Z' fill='#fff'/></g>")
+    out
+}
+
+pub fn project(slug: str, demo: str, name: str, status: str, one: str, two: str, tools: str) -> Asset {
+    let b = "<rect width='424' height='156' fill='#070A18'/><ellipse cx='212' cy='78' rx='240' ry='110' fill='url(#glow)' opacity='.55'/>$demo"
+    b.push("<path d='M0 156H424' stroke='$LINE'/>")
+    b.push(title(20.0, 192.0, name, 23.0, WHITE))
+    b.push("<text x='404' y='191' text-anchor='end' font-size='14' font-weight='600' fill='$ICE'><tspan fill='$CYAN' class='blink'>● </tspan>$status</text>")
+    b.push(text(20.0, 219.0, one, 15.5, SOFT, 400))
+    b.push(text(20.0, 240.0, two, 15.5, SOFT, 400))
+    b.push(mono(20.0, 268.0, tools, 13.0, CYAN))
+    // Ten empty pixels below the card keep rows apart, so the rounded clip has to stop at the card.
+    let card = asset("p-$slug", 424.0, 298.0, stage(424.0, 288.0, b), "$name: $one $two Built with $tools.", DEMO_CSS, FALL)
+    Asset { name: card.name.clone(), svg: card.svg.replace("height='298' rx='16'", "height='288' rx='16'") }
+}
+
+/// Every project card, in README order.
+pub fn projects(i: u64) -> Asset {
+    if i == 0 { project("aura", aura(), "AURA", "Open source", "A personal AI that remembers your decisions", "and why you made them.", "FastAPI, pgvector, Celery, Ollama") }
+    else if i == 1 { project("jarvis", jarvis(), "MARK XL JARVIS", "Private repo", "A voice assistant that runs fully on your", "own computer. No cloud.", "Whisper, Ollama, tool calling, TTS") }
+    else if i == 2 { project("autopilot", autopilot(), "Social Autopilot", "Private repo", "Writes, fact-checks and posts one LinkedIn", "and X post a day.", "Claude, FLUX.2, Real-ESRGAN") }
+    else if i == 3 { project("weekly", weekly(), "AI Weekly Monitor", "Live site", "Reads 25+ AI news feeds every Monday and", "publishes a report.", "Gemini, Puppeteer, GitHub Actions") }
+    else if i == 4 { project("weather", weather(), "Weather Pipeline", "Open source", "Collects weather on a schedule and shows", "its history on a live dashboard.", "FastAPI, APScheduler, SQLAlchemy") }
+    else if i == 5 { project("rag", rag(), "RAG, built by hand", "Open source", "Answers questions from your documents.", "Hand-built search against LangChain.", "FAISS, BM25, embeddings, FastAPI") }
+    else if i == 6 { project("medical", medical(), "Medical Report NER", "Open source", "Summarises medical reports and pulls out", "diseases and drugs. ROUGE-L 0.41.", "BERT, LSTM seq2seq, FastAPI") }
+    else { project("reel", reel(), "Reel Register", "Live demo", "Audits video lessons for pace, silences,", "broken captions and duplicates.", "Python, speech analysis, JavaScript") }
+}
+
+/// The Truxlo feature: trucks driving a planned route over a street grid.
+fn city(w: f64, h: f64) -> str {
+    let rnd = Rng.new(8)
+    let out = "<g fill='#0D1226' stroke='#1B2444'>"
+    let cols = (w / 46.0).to_u64() + 1
+    let rows = (h / 38.0).to_u64() + 1
+    for r in 0..rows { for c in 0..cols {
+        if rnd.next() > 0.12 { out.push("<rect x='${n(c.to_f64() * 46.0 + 4.0)}' y='${n(r.to_f64() * 38.0 + 4.0)}' width='38' height='30' rx='4'/>") }
+    } }
+    out.push("</g>")
+    out
+}
+
+fn truck(d: str, seconds: f64, delay: f64) -> str {
+    "<g class='go' style='offset-path:path(\"$d\");animation-duration:${n(seconds)}s;animation-delay:-${n(delay)}s'><circle r='17' fill='url(#glow)'/><rect x='-14' y='-6' width='18' height='12' rx='2' fill='#fff'/><path d='M5 -5h5l4 4v6H5Z' fill='$ICE'/></g>"
+}
+
+const GO: str = ".go{animation:go linear infinite}@keyframes go{from{offset-distance:0%}to{offset-distance:100%}}"
+const TRUX: str = "Truxlo, live site: an AI logistics platform that plans truck routes and forecasts demand."
+
+fn routes(ds: Vec<str>, stops: Vec<(f64, f64)>) -> str {
+    let out = ""
+    for i in 0..ds.len() {
+        let hot = i == 0
+        out.push("<path d='${ds[i]}' fill='none' stroke='${if hot { NEON } else { DUSK }}' stroke-width='${if hot { "5" } else { "3" }}' stroke-linejoin='round'/>")
+        if hot { out.push("<path d='${ds[i]}' pathLength='100' class='run' stroke='#fff' stroke-width='3'/>") }
+    }
+    for s in stops { out.push("<circle cx='${n(s.0)}' cy='${n(s.1)}' r='9' fill='none' stroke='$ICE' stroke-width='2' class='ping'/><circle cx='${n(s.0)}' cy='${n(s.1)}' r='6.5' fill='$VIOLET' stroke='#fff' stroke-width='2.5'/>") }
+    for i in 0..ds.len() { out.push(truck(ds[i], 9.0 + i.to_f64() * 3.0, i.to_f64() * 4.0)) }
+    out
+}
+
+pub fn truxlo() -> Asset {
+    let b = "<g transform='translate(368 0)'>${city(492.0, 280.0)}${routes(["M46 266V190H138V114H276V38H414V152H460", "M0 38H92V152H230V228H368V266", "M184 0V76H322V190H492"], [(46.0, 266.0), (138.0, 114.0), (276.0, 38.0), (460.0, 152.0)])}</g>"
+    b.push("<rect width='520' height='280' fill='url(#fade)'/>")
+    b.push(text(30.0, 48.0, "Live at truxlo.vercel.app", 15.0, CYAN, 600))
+    b.push(title(28.0, 104.0, "Truxlo", 54.0, WHITE))
+    b.push(text(30.0, 140.0, "An AI logistics platform that plans", 18.0, SOFT, 400))
+    b.push(text(30.0, 165.0, "truck routes and forecasts demand.", 18.0, SOFT, 400))
+    b.push("<rect x='30' y='196' width='154' height='46' rx='10' fill='$VIOLET'/>${text_at(107.0, 225.0, "Open Truxlo", 17.0, "#fff", 700, "middle")}")
+    asset("p-truxlo", 860.0, 280.0, stage(860.0, 280.0, b), TRUX, "$DEMO_CSS$GO", "<linearGradient id='fade'><stop offset='.62' stop-color='#05060F'/><stop offset='1' stop-color='#05060F' stop-opacity='0'/></linearGradient>")
+}
+
+pub fn truxlo_small() -> Asset {
+    let b = "${city(440.0, 228.0)}${routes(["M46 228V152H138V76H276V38H368V114H440", "M0 38H92V190H322V228", "M184 0V114H322V152H440"], [(46.0, 152.0), (138.0, 76.0), (276.0, 38.0), (368.0, 114.0)])}"
+    b.push("<rect y='228' width='440' height='220' fill='$INK'/><path d='M0 228H440' stroke='$LINE'/>")
+    b.push(title(24.0, 282.0, "Truxlo", 46.0, WHITE))
+    b.push(text(26.0, 316.0, "An AI logistics platform that plans", 19.0, SOFT, 400))
+    b.push(text(26.0, 342.0, "truck routes and forecasts demand.", 19.0, SOFT, 400))
+    b.push("<rect x='26' y='366' width='172' height='52' rx='10' fill='$VIOLET'/>${text_at(112.0, 399.0, "Open Truxlo", 19.0, "#fff", 700, "middle")}")
+    asset("p-truxlo-sm", 440.0, 442.0, stage(440.0, 442.0, b), TRUX, "$DEMO_CSS$GO", "")
+}

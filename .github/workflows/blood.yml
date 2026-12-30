@@ -1,0 +1,23 @@
+name: Blood test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: bloodline
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/blood
+      - run: blood check
+      - run: blood lint
+      # Includes a test that every SVG in assets/ matches the code that draws it
+      - run: blood test

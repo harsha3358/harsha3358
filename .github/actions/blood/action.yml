@@ -1,0 +1,18 @@
+name: Install Blood
+description: Download a pinned Blood release, check its SHA-256 and put it on PATH
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        VERSION: 0.0.28
+        SHA256: 6722f48ec0407017595c0539682077132385607710f1657e3766884a6483365b
+      run: |
+        archive="blood-$VERSION-linux-x86_64.tar.gz"
+        cd "$RUNNER_TEMP"
+        curl -fsSL --retry 3 -O "https://github.com/anomalyco/blood/releases/download/v$VERSION/$archive"
+        echo "$SHA256  $archive" | sha256sum -c
+        mkdir blood && tar -xzf "$archive" -C blood
+        bin=$(find "$RUNNER_TEMP/blood" -name blood -type f -perm -u+x | head -1)
+        dirname "$bin" >> "$GITHUB_PATH"
+        "$bin" --version

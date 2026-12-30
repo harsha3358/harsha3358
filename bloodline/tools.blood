@@ -1,0 +1,64 @@
+/// The tool wall: three rows of logos that never stop moving, above the skills they stand for.
+namespace bloodline
+
+@derive(std.Json)
+pub struct Icon {
+    pub name: str
+    pub path: str
+}
+
+const GROUPS: [(str, [str; 5]); 4] = [
+    ("AI and ML", ["LLMs, prompt design", "RAG, vector search", "Agents, tool calling", "BERT, LSTM, CNN", "scikit-learn, XGBoost"]),
+    ("Generative, local AI", ["Claude, Gemini, Ollama", "HF, Diffusers", "LangChain, LlamaIndex", "Whisper, TTS", "FLUX, Stable Diffusion"]),
+    ("Data engineering", ["Python, SQL", "Pandas, PySpark", "Kafka, ETL pipelines", "PostgreSQL, pgvector", "Power BI, dashboards"]),
+    ("Backend and cloud", ["FastAPI, Flask", "Celery, Redis", "Docker", "AWS EC2, Lambda, S3", "GitHub Actions, Vercel"]),
+]
+
+fn wall(icons: Vec<Icon>, w: f64) -> str {
+    let out = ""
+    let pitch = 128.0
+    let per = icons.len() / 3
+    let span = per.to_f64() * pitch
+    for row in 0..3 {
+        let y = 24.0 + row.to_f64() * 104.0
+        out.push("<g class='${if row == 1 { "belt back" } else { "belt" }}' style='--w:-${n(span)}px;animation-duration:${n(38.0 + row.to_f64() * 7.0)}s'><g id='row$row'>")
+        for k in 0..per {
+            let i = row * per + k
+            let x = k.to_f64() * pitch + 8.0
+            let hot = i % 4 == 0
+            out.push("<g transform='translate(${n(x)} ${n(y)})'>${rect(0.0, 0.0, 114.0, 90.0, 14.0, if hot { "#1A1445" } else { CARD }, if hot { INDIGO } else { LINE })}<path transform='translate(40 14) scale(1.42)' fill='${if hot { ICE } else { WHITE }}' d='${icons[i].path}'/>${text_at(57.0, 74.0, icons[i].name, 14.0, SOFT, 500, "middle")}</g>")
+        }
+        out.push("</g><use href='#row$row' x='${n(span)}'/></g>")
+    }
+    out.push("<rect width='70' height='344' fill='url(#lf)'/><rect x='${n(w - 70.0)}' width='70' height='344' fill='url(#rf)'/>")
+    out
+}
+
+fn group(x: f64, y: f64, i: u64, size: f64) -> str {
+    let out = "<rect x='${n(x)}' y='${n(y - 24.0)}' width='30' height='3' fill='$NEON'/>"
+    out.push(text(x, y, GROUPS[i].0, size + 2.0, WHITE, 700))
+    for k in 0..5 { out.push(text(x, y + 26.0 + k.to_f64() * (size + 8.0), GROUPS[i].1[k], size, MUTED, 400)) }
+    out
+}
+
+const BELT: str = ".belt{animation:belt linear infinite}.back{animation-direction:reverse}@keyframes belt{to{transform:translateX(var(--w))}}"
+const FADES: str = "<linearGradient id='lf'><stop stop-color='#05060F'/><stop offset='1' stop-color='#05060F' stop-opacity='0'/></linearGradient><linearGradient id='rf'><stop stop-color='#05060F' stop-opacity='0'/><stop offset='1' stop-color='#05060F'/></linearGradient>"
+
+fn named(icons: Vec<Icon>) -> str {
+    let out = "Tools I use:"
+    for i in icons { out.push(" ${i.name},") }
+    out.push(" and more.")
+    out
+}
+
+pub fn tools(icons: Vec<Icon>) -> Asset {
+    let b = wall(icons, 860.0)
+    for i in 0..4 { b.push(group(30.0 + i.to_f64() * 205.0, 382.0, i, 15.0)) }
+    asset("tools", 860.0, 524.0, stage(860.0, 524.0, b), named(icons), BELT, FADES)
+}
+
+pub fn tools_small(icons: Vec<Icon>) -> Asset {
+    let b = wall(icons, 440.0)
+    for i in 0..4 { b.push(group(24.0 + (i % 2).to_f64() * 208.0, 384.0 + (i / 2).to_f64() * 182.0, i, 16.0)) }
+    asset("tools-sm", 440.0, 712.0, stage(440.0, 712.0, b), named(icons), BELT, FADES)
+}
