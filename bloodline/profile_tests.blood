@@ -1,0 +1,99 @@
+namespace bloodline.profile_tests
+
+fn count(s: str, needle: str) -> u64 { s.split(needle).len() - 1 }
+
+fn sample() -> bloodline.Activity {
+    bloodline.Activity {
+        contributions: 7, repositories: 2, followers: 1, private_included: false, updated: "2026-01-02",
+        days: [0, 3, 0, 4],
+        languages: [bloodline.Lang { name: "Python", repos: 2 }],
+    }
+}
+
+test "numbers are short" {
+    assert bloodline.n(12.0) == "12"
+    assert bloodline.n(0.5) == "0.5"
+    assert bloodline.n(-1.254) == "-1.25"
+    assert bloodline.n(3.07) == "3.07"
+    assert bloodline.n(-0.001) == "0"
+}
+
+test "Gary never loses" {
+    // positions() follows every move you could make, so this covers every possible game.
+    let all = bloodline.positions()
+    assert all.len() > 50
+    for b in all { assert !bloodline.won(b, bloodline.YOU) }
+}
+
+test "Gary takes a win and blocks one" {
+    assert bloodline.reply([1, 1, 0, 2, 2, 0, 0, 0, 1]) == 5
+    assert bloodline.reply([1, 1, 0, 0, 2, 0, 0, 0, 0]) == 2
+}
+
+test "every move leads to a page that exists" {
+    let names: Vec<str> = []
+    for p in bloodline.pages() { names.push(p.0.clone()) }
+    let missing: u64 = 0
+    for b in bloodline.positions() {
+        if !bloodline.over(b) {
+            for i in 0..9 { if b[i] == 0 && !names.contains("play/${bloodline.page_name(bloodline.turn(b, i))}.md") { missing += 1 } }
+        }
+    }
+    assert missing == 0
+}
+
+test "text is escaped" {
+    assert bloodline.esc("a<b & 'c'") == "a&lt;b &amp; &#39;c&#39;"
+}
+
+test "particles stay in range" (seed: u64) {
+    let r = bloodline.Rng.new(seed % 1700000)
+    for i in 0..50 {
+        let x = r.next()
+        assert x >= 0.0 && x < 1.0
+    }
+}
+
+test "activity card counts active days" {
+    assert bloodline.active_days(sample().days) == 2
+    let svg = bloodline.stats(sample()).svg
+    assert bloodline.best_day(sample().days) == 4
+    assert svg.contains(">2</text>")
+    assert svg.contains("Public repos, updated 2026-01-02")
+}
+
+test "every graphic is safe and small" {
+    provide { std.sys.Host } {
+        let readme = std.sys.Fs.read_text("../README.md")?
+        for a in bloodline.load()? {
+            // GitHub serves SVGs as images, where scripts and outside files never load.
+            assert !a.svg.contains("<script")
+            assert !a.svg.contains("href='http")
+            assert a.svg.contains("prefers-reduced-motion")
+            assert a.svg.contains("<title>")
+            assert a.svg.len() < 170000
+            assert count(a.svg, "<g") == count(a.svg, "</g>")
+            // Game pieces appear on the pages in play/ instead.
+            if !a.name.starts_with("cell-") && !a.name.starts_with("gary-") { assert readme.contains("assets/${a.name}.svg") }
+        }
+    }
+}
+
+test "assets match the code that draws them" {
+    provide { std.sys.Host } {
+        for a in bloodline.load()? {
+            assert std.sys.Fs.read_text("../assets/${a.name}.svg")? == a.svg
+        }
+        for p in bloodline.pages() { assert std.sys.Fs.read_text("../${p.0}")? == p.1 }
+    }
+}
+
+test "the README only uses files that exist" {
+    provide { std.sys.Host } {
+        let parts = std.sys.Fs.read_text("../README.md")?.split("\"assets/")
+        for i in 1..parts.len() {
+            let file = parts[i].split("\"")[0].clone()
+            assert std.sys.Fs.exists("../assets/$file")?
+        }
+    }
+}

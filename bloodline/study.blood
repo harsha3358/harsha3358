@@ -1,0 +1,72 @@
+/// What Gary learned from 10,000 READMEs. The numbers come from study/results.json.
+namespace bloodline
+
+const SILENT: u64 = 521
+const GREET: u64 = 242
+const PLAY: u64 = 1
+
+/// One dot per developer, `cols` across: no profile, an ordinary one, a greeting, and the one you can play.
+fn crowd(cols: u64, gap: f64) -> str {
+    let quiet = ""
+    let plain = ""
+    let hi = ""
+    let play = ""
+    let seats: Vec<u64> = []
+    for i in 0..1000 { seats.push(i) }
+    let rnd = Rng.new(2026)
+    for i in 0..1000 {
+        // Shuffle as we go, so the groups mix like a crowd.
+        let j = i + (rnd.next() * (1000 - i).to_f64()).to_u64()
+        let k = seats[j]
+        seats[j] = seats[i]
+        let p = "M${n((k % cols).to_f64() * gap)} ${n((k / cols).to_f64() * gap)}h0"
+        if i < SILENT { quiet.push(p) } else if i < SILENT + GREET { hi.push(p) } else if i < SILENT + GREET + PLAY { play.push(p) } else { plain.push(p) }
+    }
+    let size = n(gap * 0.66)
+    "<g stroke-linecap='round' stroke-width='$size'><path d='$quiet' stroke='#34343F'/><path d='$plain' stroke='$PAPER'/><path d='$hi' stroke='$HOT' class='blink' style='animation-duration:2.4s'/><path d='$play' stroke='$LIME' stroke-width='${n(gap * 1.5)}'/></g>"
+}
+
+fn finding(x: f64, y: f64, big: str, a: str, quip: str, hue: str, size: f64) -> str {
+    "${loud(x, y, big, size * 2.7, hue)}${text(x + big.len().to_f64() * size * 1.72 + 16.0, y - size * 1.05, a, size, PAPER, 700)}${text(x + big.len().to_f64() * size * 1.72 + 16.0, y + size * 0.25, quip, size, "#A9A6B8", 500)}"
+}
+
+fn fact_box(x: f64, y: f64, w: f64, i: u64) -> str {
+    let rows: [(str, str, str, str); 3] = [
+        ("18.4 million", "words I had to read", "Thank you for asking. No.", LIME),
+        ("865", "words in a typical README", "Nobody finished them. I did.", SKY),
+        ("88%", "ignore dark mode", "I only have one eye. Be kind.", TANGO),
+    ]
+    let r = rows[i]
+    "${slab(x, y, w, 118.0, 4.0, r.3)}${loud(x + 16.0, y + 44.0, r.0, 34.0, BLACK)}${text(x + 17.0, y + 71.0, r.1, 16.5, BLACK, 800)}${text(x + 17.0, y + 96.0, r.2, 15.5, "#2B2B33", 600)}"
+}
+
+const STUDY: str = "Gary read the READMEs of the top 10,000 GitHub repos: 18.4 million words, 865 in a typical one, and 88% ignore dark mode. Of the 1,000 most-followed developers, 521 have no profile README, 242 open with a greeting, and he found 1 with a game you can play."
+
+fn board_frame(w: f64, h: f64, b: str) -> str {
+    "<rect x='2' y='2' width='${n(w - 4.0)}' height='${n(h - 4.0)}' rx='6' fill='#15151C' stroke='$PAPER' stroke-width='4'/>$b"
+}
+
+pub fn study() -> Asset {
+    let b = text(30.0, 48.0, "The 1,000 most-followed developers. One dot each.", 19.0, PAPER, 800)
+    b.push(at(38.0, 82.0, crowd(40, 11.4)))
+    b.push(finding(524.0, 122.0, "521", "have no profile", "Respect.", "#8A8AA0", 18.0))
+    b.push(finding(524.0, 200.0, "242", "open with \"Hi\"", "Hi.", HOT, 18.0))
+    b.push(finding(524.0, 278.0, "1", "has a game in it", "So we built one. Scroll.", LIME, 18.0))
+    b.push(gary_at(796.0, 318.0, 0.5, .Tired))
+    b.push(text(30.0, 398.0, "The 10,000 most-starred repos", 19.0, PAPER, 800))
+    for i in 0..3 { b.push(fact_box(30.0 + i.to_f64() * 270.0, 416.0, 254.0, i)) }
+    asset("study", 860.0, 566.0, board_frame(860.0, 566.0, b), STUDY, TOON_CSS, "")
+}
+
+pub fn study_small() -> Asset {
+    let b = text(24.0, 46.0, "The 1,000 most-followed", 21.0, PAPER, 800)
+    b.push(text(24.0, 73.0, "developers. One dot each.", 21.0, PAPER, 800))
+    b.push(at(29.0, 104.0, crowd(40, 9.8)))
+    b.push(finding(24.0, 412.0, "521", "have no profile", "Respect.", "#8A8AA0", 20.0))
+    b.push(finding(24.0, 492.0, "242", "open with \"Hi\"", "Hi.", HOT, 20.0))
+    b.push(finding(24.0, 572.0, "1", "has a game in it", "So we built one. Scroll.", LIME, 20.0))
+    b.push(gary_at(376.0, 460.0, 0.56, .Tired))
+    b.push(text(24.0, 640.0, "The 10,000 most-starred repos", 21.0, PAPER, 800))
+    for i in 0..3 { b.push(fact_box(24.0, 664.0 + i.to_f64() * 138.0, 384.0, i)) }
+    asset("study-sm", 440.0, 1086.0, board_frame(440.0, 1086.0, b), STUDY, TOON_CSS, "")
+}

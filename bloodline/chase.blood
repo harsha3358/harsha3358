@@ -1,0 +1,55 @@
+/// Gary, on a wheel, chased across the page by the contribution snake. Then the other way round.
+namespace bloodline
+
+const CHASED: str = "Gary flees across the page from a giant green snake made of contributions. Then he comes back with a hammer, and the snake is the one fleeing."
+
+const CHASE_CSS: str = """
+    .out{animation:out 14s linear infinite}
+    .back{transform:translateX(-2400px);animation:back 14s linear infinite}
+    @keyframes out{0%{transform:translateX(-160px)}46%,100%{transform:translateX(1700px)}}
+    @keyframes back{0%,50%{transform:translateX(960px)}96%,100%{transform:translateX(-900px)}}
+    .wave{animation:wave .5s ease-in-out infinite alternate}
+    @keyframes wave{from{transform:translateY(-7px)}to{transform:translateY(7px)}}
+    .roll{animation:roll .6s linear infinite}
+    @keyframes roll{to{transform:rotate(360deg)}}
+    .bonk{animation:bonk .45s ease-in infinite alternate}
+    @keyframes bonk{from{transform:rotate(-38deg)}to{transform:rotate(24deg)}}
+    @media (prefers-reduced-motion:reduce){.out{transform:translateX(560px)}.back{opacity:0}}
+    """
+
+/// Contribution squares in a line, head at 0 and tail to the left. `scared` changes the face.
+fn snake(scared: bool) -> str {
+    let greens: [str; 4] = ["#39D353", "#26A641", "#006D32", "#0E4429"]
+    let out = ""
+    for k in 0..9 {
+        let i = 8 - k
+        let s = if i == 0 { 64.0 } else { 46.0 - i.to_f64() * 2.0 }
+        let x = if i == 0 { 0.0 } else { -10.0 - i.to_f64() * 45.0 }
+        out.push("<g class='wave' style='animation-delay:-${n(i.to_f64() * 0.13)}s'><rect x='${n(x - s / 2.0)}' y='${n(-s / 2.0)}' width='${n(s)}' height='${n(s)}' rx='9' fill='${greens[if i < 2 { 0 } else { (i / 2) % 4 }]}' stroke='$BLACK' stroke-width='4'/>")
+        if i == 0 {
+            out.push("<circle cx='12' cy='-10' r='12' fill='#fff' stroke='$BLACK' stroke-width='4'/><circle cx='${if scared { "7" } else { "16" }}' cy='-10' r='5' fill='$BLACK'/>")
+            out.push(if scared { "<ellipse cx='14' cy='17' rx='8' ry='6' fill='$BLACK'/>" } else { "<path d='M-4 -28L26 -18' stroke='$BLACK' stroke-width='6' stroke-linecap='round'/><path d='M-6 12H32V24H-6Z' fill='$HOT' stroke='$BLACK' stroke-width='4'/><path d='M4 12l5 8l5 -8M18 12l5 8l5 -8' fill='#fff'/>" })
+        }
+        out.push("</g>")
+    }
+    out
+}
+
+fn wheels() -> str {
+    "<path d='M0 40V66' stroke='$MOSS' stroke-width='11'/><g transform='translate(0 74)'><g class='roll'><circle r='17' fill='$HOT' stroke='$BLACK' stroke-width='6'/><path d='M-13 0H13M0 -13V13' stroke='$BLACK' stroke-width='4'/></g></g>"
+}
+
+fn hammer() -> str {
+    "<g transform='translate(-50 14)'><g class='bonk'><path d='M0 0V-76' stroke='$BLACK' stroke-width='13' stroke-linecap='round'/><path d='M0 0V-76' stroke='#D9A866' stroke-width='6' stroke-linecap='round'/><rect x='-34' y='-104' width='68' height='36' rx='6' fill='$TANGO' stroke='$BLACK' stroke-width='5'/></g></g>"
+}
+
+fn scene() -> str {
+    let flee: Vec<str> = ["IT EATS COMMITS"]
+    let hunt: Vec<str> = ["I found a hammer"]
+    // Outward: Gary leads. Homeward, everything faces left, so the snake is mirrored.
+    let out = "<g class='out'>${at(-240.0, 122.0, snake(false))}<g transform='translate(-60 116)'>${wheels()}${gary_at(0.0, 0.0, 0.66, .Shocked)}</g>${say(-300.0, 8.0, 178.0, flee, 16.0, 142.0, 34.0)}</g>"
+    out.push("<g class='back'><g transform='translate(60 122) scale(-1 1)'>${snake(true)}</g><g transform='translate(620 116)'>${wheels()}${gary_at(0.0, 0.0, 0.66, .Angry)}${hammer()}</g>${say(660.0, 6.0, 176.0, hunt, 16.0, 12.0, -20.0)}</g>")
+    out
+}
+
+pub fn chase() -> Asset { asset("chase", 860.0, 220.0, "<path d='M0 210H860' stroke='#7C7C86' stroke-width='4' stroke-dasharray='26 16'/>${scene()}", CHASED, "$TOON_CSS$CHASE_CSS", "") }

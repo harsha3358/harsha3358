@@ -1,0 +1,171 @@
+/// Tic-tac-toe with no server: every position you can reach is a page that already exists.
+/// You are X and move first. Gary is O and never loses; profile_tests.blood plays every game to prove it.
+namespace bloodline
+
+const LINES: [[u64; 3]; 8] = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]]
+const NOWHERE: u64 = 9
+pub const YOU: u64 = 1
+pub const GARY: u64 = 2
+
+/// A copy of the board with `who` on square `i`.
+pub fn place(b: Vec<u64>, i: u64, who: u64) -> Vec<u64> {
+    let c: Vec<u64> = []
+    for k in 0..9 { c.push(if k == i { who } else { b[k] }) }
+    c
+}
+
+pub fn won(b: Vec<u64>, who: u64) -> bool {
+    for l in LINES { if b[l[0]] == who && b[l[1]] == who && b[l[2]] == who { return true } }
+    false
+}
+
+pub fn full(b: Vec<u64>) -> bool {
+    for s in b { if s == 0 { return false } }
+    true
+}
+
+/// How many squares would win at once for `who`.
+fn threats(b: Vec<u64>, who: u64) -> u64 {
+    let count: u64 = 0
+    for i in 0..9 { if b[i] == 0 && won(place(b, i, who), who) { count += 1 } }
+    count
+}
+
+fn winning(b: Vec<u64>, who: u64) -> u64 {
+    for i in 0..9 { if b[i] == 0 && won(place(b, i, who), who) { return i } }
+    NOWHERE
+}
+
+fn can_fork(b: Vec<u64>, who: u64) -> bool {
+    for i in 0..9 { if b[i] == 0 && threats(place(b, i, who), who) > 1 { return true } }
+    false
+}
+
+/// Gary's move: win, block, fork, stop a fork, then the best free square.
+pub fn reply(b: Vec<u64>) -> u64 {
+    let win = winning(b, GARY)
+    if win < NOWHERE { return win }
+    let block = winning(b, YOU)
+    if block < NOWHERE { return block }
+    let order: [u64; 9] = [4, 0, 2, 6, 8, 1, 3, 5, 7]
+    for i in order { if b[i] == 0 && threats(place(b, i, GARY), GARY) > 1 { return i } }
+    for i in order {
+        if b[i] == 0 {
+            let after = place(b, i, GARY)
+            let forced = winning(after, GARY)
+            // Either you must answer a threat without gaining a fork, or you have no fork to make.
+            let safe = if forced < NOWHERE { threats(place(after, forced, YOU), YOU) < 2 } else { !can_fork(after, YOU) }
+            if safe { return i }
+        }
+    }
+    for i in order { if b[i] == 0 { return i } }
+    NOWHERE
+}
+
+/// The board after your move and Gary's answer.
+pub fn turn(b: Vec<u64>, i: u64) -> Vec<u64> {
+    let mine = place(b, i, YOU)
+    if won(mine, YOU) || full(mine) { return mine }
+    place(mine, reply(mine), GARY)
+}
+
+pub fn over(b: Vec<u64>) -> bool { won(b, YOU) || won(b, GARY) || full(b) }
+
+fn code(b: Vec<u64>) -> u64 {
+    let v: u64 = 0
+    for s in b { v = v * 3 + s }
+    v
+}
+
+/// The page name, such as `x---o----`.
+pub fn page_name(b: Vec<u64>) -> str {
+    let out = ""
+    for s in b { out.push(if s == YOU { "x" } else if s == GARY { "o" } else { "-" }) }
+    out
+}
+
+pub fn empty_board() -> Vec<u64> { [0, 0, 0, 0, 0, 0, 0, 0, 0] }
+
+/// Every position you can be shown.
+pub fn positions() -> Vec<Vec<u64>> {
+    let todo: Vec<Vec<u64>> = [empty_board()]
+    let seen: Vec<u64> = [0]
+    let at_page: u64 = 0
+    while at_page < todo.len() {
+        let b = todo[at_page].clone()
+        at_page += 1
+        if !over(b) {
+            for i in 0..9 {
+                if b[i] == 0 {
+                    let next = turn(b, i)
+                    let c = code(next)
+                    if !seen.contains(c) {
+                        seen.push(c)
+                        todo.push(next)
+                    }
+                }
+            }
+        }
+    }
+    todo
+}
+
+/// The board as linked images. `pages` and `art` are the paths to the two folders.
+pub fn board(b: Vec<u64>, pages: str, art: str) -> str {
+    let out = "<p align=\"center\">\n"
+    for i in 0..9 {
+        let square = i + 1
+        if b[i] == 0 && !over(b) {
+            out.push("<a href=\"$pages${page_name(turn(b, i))}.md\"><img src=\"${art}cell-free.svg\" width=\"92\" alt=\"Play square $square\"></a>")
+        } else {
+            let mark = if b[i] == YOU { "x" } else if b[i] == GARY { "o" } else { "blank" }
+            out.push("<img src=\"${art}cell-$mark.svg\" width=\"92\" alt=\"Square $square: ${if mark == "x" { "you" } else if mark == "o" { "Gary" } else { "empty" }}\">")
+        }
+        out.push(if i % 3 == 2 { if i == 8 { "\n" } else { "<br>\n" } } else { "\n" })
+    }
+    out.push("</p>\n")
+    out
+}
+
+fn taunt(b: Vec<u64>) -> (str, str) {
+    let quips: [str; 12] = [
+        "Bold. Wrong, but bold.", "I saw that coming. I see everything coming.", "Take your time. I'm on a free tier.",
+        "Interesting. Did a human teach you that?", "I've already read the page where you lose.", "You move like a merge conflict.",
+        "This is going in my training data. As a warning.", "Harsha tried that one too.", "I'd let you win, but there's no page for it.",
+        "Somewhere, a smart fridge plays better.", "Are you testing in production?", "I'm not even using my GPU.",
+    ]
+    if won(b, GARY) { return ("gary-happy", "I win. Print this page and frame it.") }
+    if full(b) { return ("gary-tired", "A draw. That's the best anyone gets. Put it on your CV.") }
+    ("gary-smug", quips[code(b) % 12].clone())
+}
+
+/// Every game page as (path, markdown).
+pub fn pages() -> Vec<(str, str)> {
+    let out: Vec<(str, str)> = []
+    for b in positions() {
+        if b != empty_board() {
+            let t = taunt(b)
+            let claim = "[Claim your draw](https://github.com/harsha3358/harsha3358/issues/new?title=I%20drew%20with%20Gary&body=He%20says%20it%20does%20not%20count.)"
+            let next = if won(b, GARY) { "**[Rematch](../README.md#fight-gary)**" } else if over(b) { "**[Rematch](../README.md#fight-gary)** or $claim" } else { "You're X. Pick a square." }
+            out.push(("play/${page_name(b)}.md", "<p align=\"center\"><img src=\"../assets/${t.0}.svg\" width=\"96\" alt=\"Gary\"></p>\n\n<h3 align=\"center\">${t.1}</h3>\n\n${board(b, "", "../assets/")}\n<div align=\"center\">\n\n$next\n\n[Give up and go back](../README.md)\n\n</div>\n"))
+        }
+    }
+    out
+}
+
+fn cell(name: str, body: str, label: str) -> Asset {
+    let b = "<rect x='4' y='4' width='92' height='92' rx='10' fill='$PAPER' stroke='$BLACK' stroke-width='5'/>$body"
+    asset("cell-$name", 100.0, 100.0, "<rect width='100' height='100' rx='13' fill='#fff'/>$b", label, "$TOON_CSS.hint{animation:hint 1.8s ease-in-out infinite}@keyframes hint{50%{opacity:.25}}", "")
+}
+
+pub fn game_art() -> Vec<Asset> {
+    [
+        cell("free", "<path class='hint' d='M50 32v36M32 50h36' stroke='$HOT' stroke-width='9' stroke-linecap='round'/>", "Free square"),
+        cell("blank", "", "Empty square"),
+        cell("x", "<path d='M27 27L73 73M73 27L27 73' stroke='$HOT' stroke-width='16' stroke-linecap='round'/>", "You"),
+        cell("o", gary_at(50.0, 56.0, 0.42, .Smug), "Gary"),
+        asset("gary-smug", 170.0, 180.0, gary_at(85.0, 112.0, 1.0, .Smug), "Gary, smug", TOON_CSS, ""),
+        asset("gary-happy", 170.0, 180.0, gary_at(85.0, 112.0, 1.0, .Happy), "Gary, delighted", TOON_CSS, ""),
+        asset("gary-tired", 170.0, 180.0, gary_at(85.0, 112.0, 1.0, .Tired), "Gary, tired", TOON_CSS, ""),
+    ]
+}

@@ -1,0 +1,116 @@
+/// Design tokens and drawing helpers shared by every graphic.
+/// Violet stands for AI, cyan for data and pink for peaks, on deep navy.
+namespace bloodline
+
+pub const INK: str = "#05060F"
+pub const CARD: str = "#0C1022"
+pub const LINE: str = "#1E2745"
+pub const EDGE: str = "#35426E"
+pub const WHITE: str = "#FAFAFA"
+pub const SOFT: str = "#CBD5EC"
+pub const MUTED: str = "#98A5C6"
+pub const DUSK: str = "#35207A"
+pub const INDIGO: str = "#5B34D6"
+pub const VIOLET: str = "#7C3AED"
+pub const NEON: str = "#A78BFA"
+pub const CYAN: str = "#22D3EE"
+pub const ICE: str = "#A5F3FC"
+pub const PINK: str = "#F472B6"
+pub const TAU: f64 = 6.283185307179586
+
+/// One finished SVG file.
+pub struct Asset {
+    pub name: str
+    pub svg: str
+}
+
+/// A number with at most two decimals and no trailing zeros.
+pub fn n(x: f64) -> str {
+    let a = if x < 0.0 { 0.0 - x } else { x }
+    let c = (a * 100.0 + 0.5).to_u64()
+    let whole = c / 100
+    let rest = c % 100
+    let sign = if x < 0.0 && c > 0 { "-" } else { "" }
+    if rest == 0 { return "$sign$whole" }
+    if rest % 10 == 0 { return "$sign$whole.${rest / 10}" }
+    if rest < 10 { "$sign$whole.0$rest" } else { "$sign$whole.$rest" }
+}
+
+pub fn esc(s: str) -> str { s.replace("&", "&amp;").replace("<", "&lt;").replace("'", "&#39;") }
+
+/// A small LCG, so every machine draws the same picture.
+pub struct Rng { s: u64 }
+
+pub fn Rng.new(seed: u64) -> Rng { Rng { s: seed } }
+
+pub fn Rng.next(mut r: Rng) -> f64 {
+    r.s = (r.s * 1103515245 + 12345) % 2147483648
+    r.s.to_f64() / 2147483648.0
+}
+
+pub fn Rng.uniform(mut r: Rng, a: f64, b: f64) -> f64 { a + (b - a) * r.next() }
+
+const CSS: str = """
+    text{font-family:Inter,"Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+    .m{font-family:"JetBrains Mono","Cascadia Code",Consolas,"SF Mono",Menlo,monospace}
+    .flow{fill:none;stroke-linecap:round;animation:flow 1.2s linear infinite}
+    @keyframes flow{to{stroke-dashoffset:var(--step)}}
+    .run{fill:none;stroke-linecap:round;stroke-dasharray:14 86;animation:run 3.2s linear infinite}
+    @keyframes run{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+    .blink{animation:blink 1.6s ease-in-out infinite}
+    @keyframes blink{50%{opacity:.25}}
+    .in{animation:in .7s cubic-bezier(.16,1,.3,1) both}
+    @keyframes in{from{opacity:0;transform:translateY(12px)}}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important}.run{stroke-dasharray:none}}
+    """
+
+pub fn text(x: f64, y: f64, s: str, size: f64, fill: str, weight: u64) -> str {
+    "<text x='${n(x)}' y='${n(y)}' font-size='${n(size)}' font-weight='$weight' fill='$fill'>${esc(s)}</text>"
+}
+
+pub fn text_at(x: f64, y: f64, s: str, size: f64, fill: str, weight: u64, anchor: str) -> str {
+    "<text x='${n(x)}' y='${n(y)}' font-size='${n(size)}' font-weight='$weight' fill='$fill' text-anchor='$anchor'>${esc(s)}</text>"
+}
+
+/// A heavy title with letter spacing scaled to its size.
+pub fn title(x: f64, y: f64, s: str, size: f64, fill: str) -> str {
+    "<text x='${n(x)}' y='${n(y)}' font-size='${n(size)}' font-weight='800' fill='$fill' letter-spacing='${n(size * -0.03)}'>${esc(s)}</text>"
+}
+
+pub fn mono(x: f64, y: f64, s: str, size: f64, fill: str) -> str {
+    "<text x='${n(x)}' y='${n(y)}' class='m' font-size='${n(size)}' fill='$fill'>${esc(s)}</text>"
+}
+
+pub fn rect(x: f64, y: f64, w: f64, h: f64, r: f64, fill: str, stroke: str) -> str {
+    "<rect x='${n(x)}' y='${n(y)}' width='${n(w)}' height='${n(h)}' rx='${n(r)}' fill='$fill' stroke='$stroke'/>"
+}
+
+/// Dots moving along a path: round caps on zero-length dashes, so a whole stream is one element.
+pub fn flow(d: str, size: f64, gap: f64, color: str, seconds: f64, phase: f64) -> str {
+    "<path d='$d' class='flow' stroke='$color' stroke-width='${n(size)}' stroke-dasharray='0 ${n(gap)}' stroke-dashoffset='${n(phase)}' style='--step:${n(phase - gap)}px;animation-duration:${n(seconds)}s'/>"
+}
+
+/// A faint line with a bright pulse running along it.
+pub fn wire(d: str, color: str, width: f64, delay: f64) -> str {
+    "<path d='$d' fill='none' stroke='$EDGE' stroke-width='${n(width * 0.6)}'/><path d='$d' pathLength='100' class='run' stroke='$color' stroke-width='${n(width)}' style='animation-delay:-${n(delay)}s'/>"
+}
+
+const DEFS: str = "<linearGradient id='ink' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#000'/><stop offset='1' stop-color='#0B0A24'/></linearGradient><linearGradient id='hot' x1='0' x2='1'><stop offset='0' stop-color='#7C3AED'/><stop offset='1' stop-color='#A5F3FC'/></linearGradient><radialGradient id='glow'><stop offset='0' stop-color='#A78BFA' stop-opacity='.55'/><stop offset='.45' stop-color='#5B34D6' stop-opacity='.2'/><stop offset='1' stop-color='#35207A' stop-opacity='0'/></radialGradient>"
+
+/// Wraps a body in a complete SVG document.
+pub fn asset(name: str, w: f64, h: f64, body: str, label: str, css: str, defs: str) -> Asset {
+    let l = esc(label)
+    let size = "width='${n(w)}' height='${n(h)}'"
+    let out = "<svg xmlns='http://www.w3.org/2000/svg' $size viewBox='0 0 ${n(w)} ${n(h)}' role='img' aria-label='$l'><title>$l</title>"
+    out.push("<style>$CSS$css</style><defs>$DEFS$defs<clipPath id='r'><rect $size rx='16'/></clipPath></defs>\n$body\n</svg>\n")
+    Asset { name: name.clone(), svg: out }
+}
+
+/// A rounded black stage with a hairline edge.
+pub fn stage(w: f64, h: f64, body: str) -> str {
+    let edge = rect(0.5, 0.5, w - 1.0, h - 1.0, 16.0, "none", LINE)
+    "<g clip-path='url(#r)'><rect width='${n(w)}' height='${n(h)}' fill='url(#ink)'/>$body</g>$edge"
+}
+
+/// The violet fade under a chart line.
+const FALL: str = "<linearGradient id='fall' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#A78BFA' stop-opacity='.4'/><stop offset='1' stop-color='#A78BFA' stop-opacity='0'/></linearGradient>"

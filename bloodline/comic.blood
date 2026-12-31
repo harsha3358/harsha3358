@@ -1,0 +1,83 @@
+/// How I build, as a five-panel comic: collect, clean, store, model, ship.
+namespace bloodline
+
+const PANELS: [(str, str, str); 5] = [
+    ("1. Collect", "APIs, RSS, scrapers", SKY),
+    ("2. Clean", "Pandas, PySpark, dedupe", LIME),
+    ("3. Store", "PostgreSQL, pgvector", TANGO),
+    ("4. Model", "LLMs, RAG, agents", GRAPE),
+    ("5. Ship", "FastAPI, Docker, AWS", HOT),
+]
+
+fn sheets(cx: f64, seed: u64) -> str {
+    let rnd = Rng.new(seed)
+    let out = ""
+    for i in 0..26 {
+        let x = cx + rnd.uniform(-118.0, 92.0)
+        let y = 196.0 + rnd.uniform(-34.0, 26.0)
+        out.push(turned(x, y, rnd.uniform(-40.0, 40.0), "<rect width='34' height='42' fill='#fff' stroke='$BLACK' stroke-width='3'/><path d='M7 11h20M7 20h20M7 29h12' stroke='${if i % 4 == 0 { HOT } else { "#9A9A9A" }}' stroke-width='3'/>"))
+    }
+    for i in 0..5 { out.push("<g class='drop' style='animation-delay:-${n(i.to_f64() * 0.42)}s'>${turned(cx - 100.0 + i.to_f64() * 44.0, 60.0, -20.0 + i.to_f64() * 11.0, "<rect width='30' height='38' fill='#fff' stroke='$BLACK' stroke-width='3'/>")}</g>") }
+    out
+}
+
+/// The human: hair, sunglasses, very pleased with himself.
+fn human(x: f64, y: f64) -> str {
+    let out = "<path d='M-44 92V52Q-44 26 -18 26H18Q44 26 44 52V92Z' fill='#23233A' stroke='$BLACK' stroke-width='5'/><path d='M-14 26L0 48L14 26Z' fill='#fff' stroke='$BLACK' stroke-width='4'/><path d='M40 44Q78 30 66 -18' fill='none' stroke='$BLACK' stroke-width='22' stroke-linecap='round'/><path d='M40 44Q78 30 66 -18' fill='none' stroke='#23233A' stroke-width='13' stroke-linecap='round'/>"
+    out.push("<rect x='-28' y='-32' width='56' height='58' rx='22' fill='#D9A066' stroke='$BLACK' stroke-width='5'/><path d='M-31 -14Q-36 -50 0 -48Q36 -50 31 -14L24 -28Q0 -34 -24 -28Z' fill='$BLACK'/><path d='M-25 -13H25V-4Q24 6 13 6T1 -6H-1Q-2 6 -13 6T-25 -4Z' fill='$BLACK'/><path d='M-10 14Q2 22 13 12' fill='none' stroke='$BLACK' stroke-width='4' stroke-linecap='round'/>")
+    out.push("<g transform='translate(66 -40)'><path d='M-18 -24H18V-8Q18 10 0 10T-18 -8Z' fill='#FFD21F' stroke='$BLACK' stroke-width='4'/><path d='M0 10v10M-11 22h22' stroke='$BLACK' stroke-width='6'/></g>")
+    at(x, y, out)
+}
+
+fn panel(i: u64, w: f64) -> str {
+    let p = PANELS[i]
+    let c = w / 2.0
+    let out = "<clipPath id='p$i'><rect width='${n(w)}' height='236'/></clipPath><rect x='6' y='6' width='${n(w)}' height='236' fill='#fff' opacity='.9'/><g clip-path='url(#p$i)'><rect width='${n(w)}' height='236' fill='${p.2}'/><path d='M0 0H${n(w)}V60L0 150Z' fill='#fff' opacity='.16'/>"
+    if i == 0 {
+        out.push(gary_at(c + 34.0, 158.0, 0.72, .Shocked))
+        out.push(sheets(c, 12))
+        out.push(say(14.0, 46.0, 138.0, ["Where do I", "PUT all this?"], 16.0, 92.0, 30.0))
+    } else if i == 1 {
+        out.push("<g class='shake'>${gary_at(c - 54.0, 162.0, 0.74, .Angry)}</g>")
+        out.push(turned(c + 34.0, 150.0, 5.0, "<rect width='84' height='70' fill='#fff' stroke='$BLACK' stroke-width='4'/>${mono(8.0, 24.0, "1/9/26", 15.0, BLACK)}${mono(8.0, 43.0, "9-1-26", 15.0, BLACK)}${mono(8.0, 62.0, "Tues??", 15.0, HOT)}"))
+        out.push(say(c - 18.0, 46.0, 146.0, ["WHO writes", "dates like this"], 16.0, 14.0, -12.0))
+    } else if i == 2 {
+        for k in 0..4 { out.push("<path d='M${n(c + 26.0)} ${n(196.0 - k.to_f64() * 27.0)}v18a46 13 0 0 0 92 0v-18Z' fill='#fff' stroke='$BLACK' stroke-width='4'/><ellipse cx='${n(c + 72.0)}' cy='${n(196.0 - k.to_f64() * 27.0)}' rx='46' ry='13' fill='${if k == 3 { LIME } else { "#fff" }}' stroke='$BLACK' stroke-width='4'/>") }
+        out.push(gary_at(c - 62.0, 172.0, 0.7, .Tired))
+        out.push(say(12.0, 46.0, 152.0, ["Everything has", "a home. Not me."], 16.0, 50.0, 10.0))
+    } else if i == 3 {
+        out.push("<g class='bop'>")
+        for k in 0..9 {
+            let a = k.to_f64() / 9.0 * TAU
+            let x = c + 42.0 + 88.0 * std.f64.cos(a)
+            let y = 158.0 + 62.0 * std.f64.sin(a)
+            out.push("${wire("M${n(c + 42.0)} 158L${n(x)} ${n(y)}", LIME, 4.0, k.to_f64() * 0.35)}<circle cx='${n(x)}' cy='${n(y)}' r='8' fill='$LIME' stroke='$BLACK' stroke-width='4'/>")
+        }
+        out.push("${gary_at(c + 42.0, 164.0, 0.72, .Smug)}</g>")
+        out.push(say(12.0, 46.0, 150.0, ["I see the future.", "It's more work."], 16.0, 88.0, 24.0))
+    } else {
+        out.push(human(c + 34.0, 142.0))
+        out.push(gary_at(c - 86.0, 190.0, 0.56, .Tired))
+        out.push(say(12.0, 46.0, 126.0, ["I built this!"], 17.0, 92.0, 34.0))
+    }
+    out.push("</g><rect width='${n(w)}' height='236' fill='none' stroke='$BLACK' stroke-width='5'/>")
+    out.push("<rect x='-4' y='-4' width='${n(w * 0.98)}' height='36' fill='$BLACK'/>${text(10.0, 21.0, p.0, 18.0, LIME, 800)}${text_at(w * 0.98 - 14.0, 20.0, p.1, 14.0, PAPER, 500, "end")}")
+    out
+}
+
+const COMIC_CSS: str = ".drop{animation:drop 2.1s linear infinite}@keyframes drop{from{transform:translateY(-110px)}to{transform:translateY(150px)}}"
+const COMIC: str = "How I build, as a comic. 1 Collect from APIs, RSS and scrapers. 2 Clean with Pandas and PySpark. 3 Store in PostgreSQL and pgvector. 4 Model with LLMs, RAG and agents. 5 Ship with FastAPI, Docker and AWS. Harsha says: I built this! Gary is tired."
+
+pub fn comic() -> Asset {
+    let b = ""
+    for i in 0..3 { b.push(at(5.0 + i.to_f64() * 286.0, 5.0, panel(i, 272.0))) }
+    b.push(at(5.0, 261.0, panel(3, 400.0)))
+    b.push(at(419.0, 261.0, panel(4, 430.0)))
+    asset("comic", 860.0, 508.0, b, COMIC, "$TOON_CSS$COMIC_CSS", "")
+}
+
+pub fn comic_small() -> Asset {
+    let b = ""
+    for i in 0..5 { b.push(at(5.0, 5.0 + i.to_f64() * 256.0, panel(i, 424.0))) }
+    asset("comic-sm", 440.0, 1278.0, b, COMIC, "$TOON_CSS$COMIC_CSS", "")
+}

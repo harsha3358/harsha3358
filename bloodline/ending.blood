@@ -1,0 +1,23 @@
+/// The last panel: Gary with a cardboard sign.
+namespace bloodline
+
+const END: str = "Gary holds a cardboard sign: Email him. He'll say it was his idea."
+
+fn sign() -> str {
+    "<g class='bop'><path d='M0 70V190' stroke='#8A5A2B' stroke-width='16'/>${turned(0.0, 0.0, -3.0, "<rect x='-196' y='-78' width='392' height='160' fill='#D9A866' stroke='$BLACK' stroke-width='5'/><path d='M-196 -30H196M-196 34H196' stroke='#C6924E' stroke-width='3'/>${loud_mid(0.0, -8.0, "EMAIL HIM.", 52.0, BLACK)}${text_at(0.0, 34.0, "He'll say it was his idea.", 23.0, BLACK, 800, "middle")}${text_at(0.0, 64.0, "(click anywhere, I'm tired)", 16.0, "#5A3A1A", 700, "middle")}")}</g>"
+}
+
+pub fn ending() -> Asset {
+    let b = "<rect width='860' height='320' fill='$SKY'/>${burst(250.0, 320.0, 900.0).replace("#FF6BA1", "#6BD5FF")}"
+    b.push(at(560.0, 126.0, sign()))
+    b.push(gary_at(236.0, 210.0, 1.35, .Tired))
+    b.push("<path d='M320 224Q440 300 548 276' fill='none' stroke='$BLACK' stroke-width='30' stroke-linecap='round'/><path d='M320 224Q440 300 548 276' fill='none' stroke='$MOSS' stroke-width='19' stroke-linecap='round'/><circle cx='558' cy='274' r='20' fill='$LIME' stroke='$BLACK' stroke-width='5'/>")
+    asset("ending", 860.0, 320.0, "<g clip-path='url(#r)'>$b</g>", END, "$TOON_CSS$HERO_CSS", "")
+}
+
+pub fn ending_small() -> Asset {
+    let b = "<rect width='440' height='500' fill='$SKY'/>${burst(220.0, 420.0, 700.0).replace("#FF6BA1", "#6BD5FF")}"
+    b.push(at(220.0, 120.0, sign()))
+    b.push(gary_at(220.0, 390.0, 1.35, .Tired))
+    asset("ending-sm", 440.0, 500.0, "<g clip-path='url(#r)'>$b</g>", END, "$TOON_CSS$HERO_CSS", "")
+}

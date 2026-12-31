@@ -1,0 +1,5 @@
+Package {
+    name: "bloodline"
+    version: "1.0.0"
+    entry: "bloodline.main"
+}

@@ -1,53 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="580" height="250" viewBox="0 0 580 250" role="img" aria-label="Weather Data Pipeline: Collects weather data on a schedule, keeps the history and shows it on a live dashboard. Built with FastAPI, APScheduler, SQLAlchemy, React.">
-<title>Weather Data Pipeline: Collects weather data on a schedule, keeps the history and shows it on a live dashboard. Built with FastAPI, APScheduler, SQLAlchemy, React.</title>
-<style>
-  .sans { font-family: 'Segoe UI', Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif; }
-  .mono { font-family: 'JetBrains Mono', 'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace; }
-  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
-
-  .sweep { animation: sweep 4s ease-in-out infinite; }
-  @keyframes sweep { 0% { transform: translateX(-200px); } 60%,100% { transform: translateX(780px); } }
-  .live { animation: blink 1.8s ease-in-out infinite; }
-  @keyframes blink { 50% { opacity: .3; } }
-</style>
-<defs>
-  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#060A13"/><stop offset="1" stop-color="#0B1222"/>
-  </linearGradient>
-  <linearGradient id="brand" x1="0" y1="0" x2="1" y2="0">
-    <stop offset="0" stop-color="#22D3EE"/><stop offset="0.5" stop-color="#818CF8"/><stop offset="1" stop-color="#A78BFA"/>
-  </linearGradient>
-  <linearGradient id="brandShift" x1="0" y1="0" x2="1" y2="0" gradientUnits="objectBoundingBox">
-    <stop offset="0" stop-color="#22D3EE"/><stop offset="0.35" stop-color="#818CF8"/>
-    <stop offset="0.65" stop-color="#A78BFA"/><stop offset="1" stop-color="#22D3EE"/>
-    <animateTransform attributeName="gradientTransform" type="translate" values="-1 0; 0 0" dur="6s" repeatCount="indefinite"/>
-  </linearGradient>
-  <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
-    <path d="M32 0H0V32" fill="none" stroke="#1E293B" stroke-width="1" opacity="0.55"/>
-  </pattern>
-  <clipPath id="round"><rect width="580" height="250" rx="18"/></clipPath>
-
-  <linearGradient id="shine" x1="0" y1="0" x2="1" y2="0">
-    <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
-  </linearGradient>
-  <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
-    <stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#A78BFA"/>
-  </linearGradient></defs>
-<g clip-path="url(#round)">
-  <rect width="580" height="250" fill="url(#bg)"/>
-  <rect width="580" height="250" fill="url(#grid)"/>
-  
-  <rect width="580" height="4" fill="url(#accent)"/>
-  <rect x="0" y="0" width="160" height="4" fill="url(#shine)" class="sweep" opacity=".8"/>
-  <rect x="28" y="30" width="158" height="26" rx="6" fill="#22D3EE" fill-opacity=".14" stroke="#22D3EE" stroke-opacity=".5"/>
-  <text x="40" y="48" class="mono" font-size="12" letter-spacing="1.5" font-weight="700" fill="#22D3EE">DATA ENGINEERING</text>
-  <rect x="434" y="30" width="118" height="26" rx="13" fill="#38BDF8" fill-opacity=".12" stroke="#38BDF8" stroke-opacity=".5"/>
-  <circle cx="449" cy="43" r="4" fill="#38BDF8" class="live"/>
-  <text x="459" y="47.5" class="mono" font-size="12" fill="#38BDF8">Open source</text>
-  <text x="28" y="94" class="sans" font-size="26" font-weight="700" fill="#F1F5F9">Weather Data Pipeline</text>
-  <text x="28" y="124" class="sans" font-size="16" fill="#CBD5E1">Collects weather data on a schedule, keeps the</text><text x="28" y="148" class="sans" font-size="16" fill="#CBD5E1">history and shows it on a live dashboard.</text>
-  <rect x="28" y="196" width="74" height="28" rx="14" fill="#0B1222" stroke="#334155"/><text x="65" y="215" class="mono" font-size="12" fill="#CBD5E1" text-anchor="middle">FastAPI</text><rect x="109.80000000000001" y="196" width="103" height="28" rx="14" fill="#0B1222" stroke="#334155"/><text x="162" y="215" class="mono" font-size="12" fill="#CBD5E1" text-anchor="middle">APScheduler</text><rect x="221.20000000000002" y="196" width="96" height="28" rx="14" fill="#0B1222" stroke="#334155"/><text x="269" y="215" class="mono" font-size="12" fill="#CBD5E1" text-anchor="middle">SQLAlchemy</text><rect x="325.20000000000005" y="196" width="59" height="28" rx="14" fill="#0B1222" stroke="#334155"/><text x="355" y="215" class="mono" font-size="12" fill="#CBD5E1" text-anchor="middle">React</text>
-
-</g>
-<rect x="0.5" y="0.5" width="579" height="249" rx="18" fill="none" stroke="#334155"/>
+<svg xmlns='http://www.w3.org/2000/svg' width='424' height='298' viewBox='0 0 424 298' role='img' aria-label='Weather Pipeline: Collects weather on a schedule and shows its history on a live dashboard. Built with FastAPI, APScheduler, SQLAlchemy.'><title>Weather Pipeline: Collects weather on a schedule and shows its history on a live dashboard. Built with FastAPI, APScheduler, SQLAlchemy.</title><style>text{font-family:Inter,"Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+.m{font-family:"JetBrains Mono","Cascadia Code",Consolas,"SF Mono",Menlo,monospace}
+.flow{fill:none;stroke-linecap:round;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:var(--step)}}
+.run{fill:none;stroke-linecap:round;stroke-dasharray:14 86;animation:run 3.2s linear infinite}
+@keyframes run{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+.blink{animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}
+.in{animation:in .7s cubic-bezier(.16,1,.3,1) both}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.run{stroke-dasharray:none}}.s{animation:show 6s ease infinite both}
+@keyframes show{0%{opacity:0;transform:translateY(5px)}7%,88%{opacity:1;transform:none}97%,100%{opacity:0;transform:none}}
+.bar{transform-box:fill-box;transform-origin:center;animation:bar 1s ease-in-out infinite alternate}
+@keyframes bar{from{transform:scaleY(.18)}to{transform:scaleY(1)}}
+.scan{animation:scan 5s linear infinite}
+@keyframes scan{from{transform:translateX(0)}to{transform:translateX(var(--to))}}
+.ping{transform-box:fill-box;transform-origin:center;animation:ping 2.4s ease-out infinite}
+@keyframes ping{from{transform:scale(.4);opacity:1}to{transform:scale(2.6);opacity:0}}
+.draw{stroke-dasharray:100;animation:draw 6s ease-out infinite}
+@keyframes draw{0%{stroke-dashoffset:100}55%,100%{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.ping{opacity:.3}}</style><defs><linearGradient id='ink' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#000'/><stop offset='1' stop-color='#0B0A24'/></linearGradient><linearGradient id='hot' x1='0' x2='1'><stop offset='0' stop-color='#7C3AED'/><stop offset='1' stop-color='#A5F3FC'/></linearGradient><radialGradient id='glow'><stop offset='0' stop-color='#A78BFA' stop-opacity='.55'/><stop offset='.45' stop-color='#5B34D6' stop-opacity='.2'/><stop offset='1' stop-color='#35207A' stop-opacity='0'/></radialGradient><linearGradient id='fall' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#A78BFA' stop-opacity='.4'/><stop offset='1' stop-color='#A78BFA' stop-opacity='0'/></linearGradient><clipPath id='r'><rect width='424' height='288' rx='16'/></clipPath></defs>
+<g clip-path='url(#r)'><rect width='424' height='288' fill='url(#ink)'/><rect width='424' height='156' fill='#070A18'/><ellipse cx='212' cy='78' rx='240' ry='110' fill='url(#glow)' opacity='.55'/><path d='M20 24H404' stroke='#1E2745'/><path d='M20 52H404' stroke='#1E2745'/><path d='M20 80H404' stroke='#1E2745'/><path d='M20 108H404' stroke='#1E2745'/><path d='M20 136H404' stroke='#1E2745'/><path d='M20 68.74L28.64 56.27L37.28 56.3L45.92 59.52L54.56 56.68L63.2 49.74L71.84 49.88L80.48 64.7L89.12 88.53L97.76 106.83L106.4 110.05L115.04 102.28L123.68 95.43L132.32 95.64L140.96 96.79L149.6 88.23L158.24 68.03L166.88 47.06L175.52 39.07L184.16 47.24L192.8 61.67L201.44 70.39L210.08 71.75L218.72 74.88L227.36 87.84L236 106.85L244.64 118.59L253.28 113.46L261.92 95.53L270.56 78.35L279.2 71.17L287.84 70.53L296.48 65.97L305.12 53.42L313.76 41.21L322.4 41.92L331.04 58.74L339.68 81.32L348.32 95.66L356.96 97.58L365.6 95.27L374.24 98.55L382.88 106.9L391.52 109.46L400.16 97.21V138H20Z' fill='url(#fall)'/><path d='M20 68.74L28.64 56.27L37.28 56.3L45.92 59.52L54.56 56.68L63.2 49.74L71.84 49.88L80.48 64.7L89.12 88.53L97.76 106.83L106.4 110.05L115.04 102.28L123.68 95.43L132.32 95.64L140.96 96.79L149.6 88.23L158.24 68.03L166.88 47.06L175.52 39.07L184.16 47.24L192.8 61.67L201.44 70.39L210.08 71.75L218.72 74.88L227.36 87.84L236 106.85L244.64 118.59L253.28 113.46L261.92 95.53L270.56 78.35L279.2 71.17L287.84 70.53L296.48 65.97L305.12 53.42L313.76 41.21L322.4 41.92L331.04 58.74L339.68 81.32L348.32 95.66L356.96 97.58L365.6 95.27L374.24 98.55L382.88 106.9L391.52 109.46L400.16 97.21' fill='none' stroke='#7C3AED' stroke-width='3' stroke-linejoin='round'/><path d='M20 68.74L28.64 56.27L37.28 56.3L45.92 59.52L54.56 56.68L63.2 49.74L71.84 49.88L80.48 64.7L89.12 88.53L97.76 106.83L106.4 110.05L115.04 102.28L123.68 95.43L132.32 95.64L140.96 96.79L149.6 88.23L158.24 68.03L166.88 47.06L175.52 39.07L184.16 47.24L192.8 61.67L201.44 70.39L210.08 71.75L218.72 74.88L227.36 87.84L236 106.85L244.64 118.59L253.28 113.46L261.92 95.53L270.56 78.35L279.2 71.17L287.84 70.53L296.48 65.97L305.12 53.42L313.76 41.21L322.4 41.92L331.04 58.74L339.68 81.32L348.32 95.66L356.96 97.58L365.6 95.27L374.24 98.55L382.88 106.9L391.52 109.46L400.16 97.21' pathLength='100' class='run' stroke='#fff' stroke-width='4'/><path d='M20 18V138' stroke='#A5F3FC' stroke-width='1.5' class='scan' style='--to:384px'/><path d='M0 156H424' stroke='#1E2745'/><text x='20' y='192' font-size='23' font-weight='800' fill='#FAFAFA' letter-spacing='-0.69'>Weather Pipeline</text><text x='404' y='191' text-anchor='end' font-size='14' font-weight='600' fill='#A5F3FC'><tspan fill='#22D3EE' class='blink'>● </tspan>Open source</text><text x='20' y='219' font-size='15.5' font-weight='400' fill='#CBD5EC'>Collects weather on a schedule and shows</text><text x='20' y='240' font-size='15.5' font-weight='400' fill='#CBD5EC'>its history on a live dashboard.</text><text x='20' y='268' class='m' font-size='13' fill='#22D3EE'>FastAPI, APScheduler, SQLAlchemy</text></g><rect x='0.5' y='0.5' width='423' height='287' rx='16' fill='none' stroke='#1E2745'/>
 </svg>

@@ -1,0 +1,136 @@
+/// The live activity card: a year of contributions as a 3D city, from the JSON stats.sh fetches.
+namespace bloodline
+
+@derive(std.Json)
+pub struct Lang {
+    pub name: str
+    pub repos: u64
+}
+
+@derive(std.Json)
+pub struct Activity {
+    pub contributions: u64
+    pub repositories: u64
+    pub followers: u64
+    pub private_included: bool
+    pub updated: str
+    /// Contributions per day, oldest first, starting on a Sunday.
+    pub days: Vec<u64>
+    /// Main language of each repo, most used first.
+    pub languages: Vec<Lang>
+}
+
+pub fn active_days(days: Vec<u64>) -> u64 {
+    let count: u64 = 0
+    for d in days { if d > 0 { count += 1 } }
+    count
+}
+
+pub fn best_day(days: Vec<u64>) -> u64 {
+    let best: u64 = 0
+    for d in days { if d > best { best = d } }
+    best
+}
+
+/// One tower per day. Weeks run right and down, weekdays run left and down.
+fn skyline(days: Vec<u64>, first: u64, x0: f64, y0: f64, wx: f64, wy: f64, dx: f64, dy: f64, tall: f64) -> str {
+    let peak = std.f64.sqrt(std.num.max(best_day(days), 1).to_f64())
+    let out = ""
+    let k = 0.84
+    let weeks = (days.len() + 6) / 7
+    for w in first..weeks {
+        out.push("<g class='in' style='animation-delay:${n((w - first).to_f64() * 0.025)}s'>")
+        for d in 0..7 {
+            let i = w * 7 + d
+            if i < days.len() {
+                let x = x0 + (w - first).to_f64() * wx - d.to_f64() * dx
+                let y = y0 + (w - first).to_f64() * wy + d.to_f64() * dy
+                let v = std.f64.sqrt(days[i].to_f64()) / peak
+                let h = if days[i] == 0 { 0.0 } else { 5.0 + v * tall }
+                let a = "${n(wx * k)} ${n(wy * k)}"
+                let b = "${n(0.0 - dx * k)} ${n(dy * k)}"
+                let back = "${n(0.0 - wx * k)} ${n(0.0 - wy * k)}"
+                if days[i] == 0 {
+                    out.push("<path d='M${n(x)} ${n(y)}l${a}l${b}l${back}Z' fill='#141B36'/>")
+                } else {
+                    let top = if v > 0.8 { PINK } else if v > 0.6 { ICE } else if v > 0.4 { CYAN } else { NEON }
+                    out.push("<path d='M${n(x + (wx - dx) * k)} ${n(y - h + (wy + dy) * k)}l${back}v${n(h)}l${a}Z' fill='${if v > 0.6 { INDIGO } else { DUSK }}'/>")
+                    out.push("<path d='M${n(x + wx * k)} ${n(y - h + wy * k)}l${b}v${n(h)}L${n(x + wx * k)} ${n(y + wy * k)}Z' fill='${if v > 0.6 { NEON } else { INDIGO }}'/>")
+                    out.push("<path d='M${n(x)} ${n(y - h)}l${a}l${b}l${back}Z' fill='$top'/>")
+                }
+            }
+        }
+        out.push("</g>")
+    }
+    out
+}
+
+fn languages(langs: Vec<Lang>, x: f64, y: f64, w: f64, size: f64) -> str {
+    let out = ""
+    for i in 0..std.num.min(langs.len(), 5) {
+        let ly = y + i.to_f64() * (size + 9.0)
+        let part = langs[i].repos.to_f64() / langs[0].repos.to_f64()
+        out.push(text(x, ly, langs[i].name, size, SOFT, 400))
+        out.push(rect(x + 132.0, ly - 9.0, w - 164.0, 8.0, 4.0, LINE, "none"))
+        out.push("<rect x='${n(x + 132.0)}' y='${n(ly - 9.0)}' width='${n((w - 164.0) * part)}' height='8' rx='4' fill='url(#hot)'/>")
+        out.push(text_at(x + w, ly, "${langs[i].repos}", size, WHITE, 700, "end"))
+    }
+    out
+}
+
+fn tiles(a: Activity) -> Vec<(str, str)> {
+    [
+        ("${a.contributions}", "contributions"),
+        ("${active_days(a.days)}", "active days"),
+        ("${best_day(a.days)}", "on my best day"),
+        ("${a.repositories}", if a.private_included { "repositories" } else { "public repos" }),
+    ]
+}
+
+fn note(a: Activity) -> str {
+    let scope = if a.private_included { "Public and private" } else { "Public" }
+    "$scope repos, updated ${a.updated}"
+}
+
+fn label(a: Activity) -> str {
+    let out = "GitHub activity in the last 12 months as a 3D city, one tower per day:"
+    for t in tiles(a) { out.push(" ${t.0} ${t.1}.") }
+    out
+}
+
+pub fn stats(a: Activity) -> Asset {
+    let b = "<ellipse cx='500' cy='300' rx='460' ry='230' fill='url(#glow)' opacity='.4'/>"
+    b.push(skyline(a.days, 0, 88.0, 128.0, 13.6, 4.5, 8.6, 9.0, 84.0))
+    let i: u64 = 0
+    for t in tiles(a) {
+        let x = 372.0 + i.to_f64() * 122.0
+        b.push(title(x, 62.0, t.0, 36.0, if i == 0 { NEON } else { WHITE }))
+        b.push(text(x, 84.0, t.1, 14.0, MUTED, 400))
+        i += 1
+    }
+    b.push(text(30.0, 48.0, "My last 12 months", 18.0, WHITE, 700))
+    b.push(text(30.0, 70.0, "One tower per day", 14.5, MUTED, 400))
+    b.push(text(30.0, 340.0, "Main language, by repo", 15.5, WHITE, 700))
+    b.push(languages(a.languages, 30.0, 366.0, 300.0, 14.5))
+    b.push(text_at(830.0, 470.0, note(a), 13.5, MUTED, 400, "end"))
+    asset("stats", 860.0, 490.0, stage(860.0, 490.0, b), label(a), "", "")
+}
+
+pub fn stats_small(a: Activity) -> Asset {
+    let b = "<ellipse cx='220' cy='330' rx='300' ry='210' fill='url(#glow)' opacity='.4'/>"
+    let i: u64 = 0
+    for t in tiles(a) {
+        let x = 26.0 + (i % 2).to_f64() * 206.0
+        let y = 62.0 + (i / 2).to_f64() * 78.0
+        b.push(title(x, y, t.0, 40.0, if i == 0 { NEON } else { WHITE }))
+        b.push(text(x, y + 24.0, t.1, 17.0, MUTED, 400))
+        i += 1
+    }
+    let weeks = (a.days.len() + 6) / 7
+    b.push(skyline(a.days, if weeks > 26 { weeks - 26 } else { 0 }, 84.0, 262.0, 13.0, 4.4, 8.8, 9.0, 70.0))
+    b.push(text(26.0, 466.0, "One tower per day, last 26 weeks", 16.0, SOFT, 600))
+    b.push(text(26.0, 510.0, "Main language, by repo", 18.0, WHITE, 700))
+    b.push(languages(a.languages, 26.0, 542.0, 388.0, 16.0))
+    b.push(text(26.0, 680.0, note(a), 15.0, MUTED, 400))
+    asset("stats-sm", 440.0, 702.0, stage(440.0, 702.0, b), label(a), "", "")
+}
