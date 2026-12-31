@@ -1,6 +1,6 @@
 # Ten plans before this one
 
-Three earlier designs were built in full and still live on other branches or in history. For this one I read [10,000 READMEs](study/README.md) first, then threw out plans until one survived.
+Three earlier designs were built in full, and two of them still have their own branches. For this one I read [10,000 READMEs](study/README.md) first, then threw out plans until one survived.
 
 | # | The plan | Why it died | What survived |
 | --: | :-- | :-- | :-- |

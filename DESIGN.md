@@ -21,6 +21,7 @@ Every graphic is an SVG drawn by code in [`bloodline/`](bloodline), written in t
 | `review.blood` | The performance review |
 | `study.blood` | 1,000 developers as dots |
 | `comic.blood` | How I build, in five panels |
+| `chase.blood` | Gary and the contribution snake |
 | `laptop.blood` | The sticker laptop |
 | `game.blood` | The game's rules, Gary's moves and all 233 pages |
 | `projects.blood`, `stats.blood`, `theme.blood` | Project demos and the contribution city |

@@ -1,4 +1,4 @@
-<p align="center"><img src="../assets/gary-happy.svg" width="150" alt="Gary"></p>
+<p align="center"><img src="../assets/gary-happy.svg" width="96" alt="Gary"></p>
 
 <h3 align="center">I win. Print this page and frame it.</h3>
 

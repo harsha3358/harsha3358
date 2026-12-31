@@ -16,7 +16,7 @@ fn sticker(icon: Icon, i: u64) -> str {
     "$shape fill='#fff' stroke='#fff' stroke-width='11' stroke-linejoin='round'/>$shape fill='$fill' stroke='$BLACK' stroke-width='3'/>$art"
 }
 
-fn lid(icons: Vec<Icon>, w: f64, h: f64, cols: u64) -> str {
+fn lid(icons: Vec<Icon>, w: f64, h: f64, cols: u64, size: f64) -> str {
     let rnd = Rng.new(63)
     let out = "<rect x='14' y='4' width='${n(w - 28.0)}' height='${n(h - 26.0)}' rx='24' fill='#2B2B33' stroke='#5A5A66' stroke-width='4'/>"
     let rows = (icons.len() + cols - 1) / cols
@@ -27,7 +27,7 @@ fn lid(icons: Vec<Icon>, w: f64, h: f64, cols: u64) -> str {
         let short = if r == rows - 1 { (cols * rows - icons.len()).to_f64() * px / 2.0 } else { 0.0 }
         let x = 37.0 + short + ((i % cols).to_f64() + 0.5) * px + rnd.uniform(-6.0, 6.0)
         let y = 20.0 + (r.to_f64() + 0.5) * py + rnd.uniform(-7.0, 7.0)
-        out.push("<g transform='translate(${n(x)} ${n(y)}) rotate(${n(rnd.uniform(-15.0, 15.0))})'><g class='slap' style='animation-delay:${n(i.to_f64() * 0.05)}s'><g transform='scale(.9)'>${sticker(icons[i], i)}</g></g></g>")
+        out.push("<g transform='translate(${n(x)} ${n(y)}) rotate(${n(rnd.uniform(-15.0, 15.0))})'><g class='slap' style='animation-delay:${n(i.to_f64() * 0.05)}s'><g transform='scale(${n(size)})'>${sticker(icons[i], i)}</g></g></g>")
     }
     out.push("<path d='M0 ${n(h - 22.0)}H${n(w)}L${n(w - 20.0)} ${n(h - 3.0)}H20Z' fill='#8E8E9A' stroke='#5A5A66' stroke-width='3'/><path d='M${n(w / 2.0 - 50.0)} ${n(h - 22.0)}h100l-7 7h-86Z' fill='#5A5A66'/>")
     out
@@ -42,6 +42,6 @@ fn named(icons: Vec<Icon>) -> str {
     out
 }
 
-pub fn laptop(icons: Vec<Icon>) -> Asset { asset("laptop", 860.0, 560.0, lid(icons, 860.0, 560.0, 7), named(icons), SLAP, "") }
+pub fn laptop(icons: Vec<Icon>) -> Asset { asset("laptop", 860.0, 560.0, lid(icons, 860.0, 560.0, 7, 0.9), named(icons), SLAP, "") }
 
-pub fn laptop_small(icons: Vec<Icon>) -> Asset { asset("laptop-sm", 440.0, 980.0, lid(icons, 440.0, 980.0, 4), named(icons), SLAP, "") }
+pub fn laptop_small(icons: Vec<Icon>) -> Asset { asset("laptop-sm", 440.0, 980.0, lid(icons, 440.0, 980.0, 4, 0.8), named(icons), SLAP, "") }

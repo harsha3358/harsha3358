@@ -15,7 +15,7 @@ const HEADINGS: [(str, str, str, str); 7] = [
 
 /// Every static graphic. Pure: the same inputs always give the same bytes.
 pub fn draw(photo: str, icons: Vec<Icon>) -> Vec<Asset> {
-    let out: Vec<Asset> = [hero(), hero_small(), review(photo), review_small(photo), study(), study_small(), comic(), comic_small(), truxlo(), truxlo_small(), laptop(icons), laptop_small(icons), ending(), ending_small()]
+    let out: Vec<Asset> = [hero(), hero_small(), review(photo), review_small(photo), study(), study_small(), comic(), comic_small(), truxlo(), truxlo_small(), laptop(icons), laptop_small(icons), chase(), ending(), ending_small()]
     for a in game_art() { out.push(a.clone()) }
     for h in HEADINGS {
         out.push(heading(h.0, h.1, h.2, h.3, false))

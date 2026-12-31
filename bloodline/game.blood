@@ -147,7 +147,7 @@ pub fn pages() -> Vec<(str, str)> {
             let t = taunt(b)
             let claim = "[Claim your draw](https://github.com/harsha3358/harsha3358/issues/new?title=I%20drew%20with%20Gary&body=He%20says%20it%20does%20not%20count.)"
             let next = if won(b, GARY) { "**[Rematch](../README.md#fight-gary)**" } else if over(b) { "**[Rematch](../README.md#fight-gary)** or $claim" } else { "You're X. Pick a square." }
-            out.push(("play/${page_name(b)}.md", "<p align=\"center\"><img src=\"../assets/${t.0}.svg\" width=\"150\" alt=\"Gary\"></p>\n\n<h3 align=\"center\">${t.1}</h3>\n\n${board(b, "", "../assets/")}\n<div align=\"center\">\n\n$next\n\n[Give up and go back](../README.md)\n\n</div>\n"))
+            out.push(("play/${page_name(b)}.md", "<p align=\"center\"><img src=\"../assets/${t.0}.svg\" width=\"96\" alt=\"Gary\"></p>\n\n<h3 align=\"center\">${t.1}</h3>\n\n${board(b, "", "../assets/")}\n<div align=\"center\">\n\n$next\n\n[Give up and go back](../README.md)\n\n</div>\n"))
         }
     }
     out

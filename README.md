@@ -164,6 +164,8 @@ The first three steps are **data engineering**: getting data in and making it tr
 </picture>
 </p>
 
+<p><img src="assets/chase.svg" alt="Gary flees across the page from a giant green snake made of contributions. Then he comes back with a hammer, and the snake is the one fleeing." width="100%"></p>
+
 <h2>
 <picture>
   <source media="(max-width: 600px)" srcset="assets/h-activity-sm.svg">

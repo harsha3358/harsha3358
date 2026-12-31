@@ -1,4 +1,4 @@
-<p align="center"><img src="../assets/gary-smug.svg" width="150" alt="Gary"></p>
+<p align="center"><img src="../assets/gary-smug.svg" width="96" alt="Gary"></p>
 
 <h3 align="center">This is going in my training data. As a warning.</h3>
 

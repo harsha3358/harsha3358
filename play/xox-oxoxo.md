@@ -1,4 +1,4 @@
-<p align="center"><img src="../assets/gary-smug.svg" width="150" alt="Gary"></p>
+<p align="center"><img src="../assets/gary-smug.svg" width="96" alt="Gary"></p>
 
 <h3 align="center">I'd let you win, but there's no page for it.</h3>
 
