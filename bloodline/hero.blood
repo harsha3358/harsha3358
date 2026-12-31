@@ -40,6 +40,10 @@ const HERO_CSS: str = """
     .whole{opacity:0;animation:nope 1.9s steps(1)}
     .rise{animation:rise .8s cubic-bezier(.2,1.5,.4,1) 3.4s both}
     @keyframes rise{from{transform:translateY(420px)}}
+    .turn{opacity:0;animation:turn 22.5s steps(1) 4.4s infinite}
+    @keyframes turn{0%{opacity:1}20%,100%{opacity:0}}
+    .first{opacity:1;animation:first 22.5s steps(1) 4.4s infinite}
+    @keyframes first{0%{opacity:1}20%,100%{opacity:0}}
     .pop{transform-box:fill-box;transform-origin:20% 100%;animation:pop .45s cubic-bezier(.2,1.8,.4,1) both}
     @keyframes pop{from{transform:scale(0)}}
     @media (prefers-reduced-motion:reduce){.nope,.whole{opacity:0}}
@@ -52,6 +56,34 @@ fn intro(w: f64, h: f64, x: f64) -> str {
     out.push("<g class='left'><g class='worry'><g clip-path='url(#lh)'><g id='page'>${ordinary(w, h, x)}</g></g></g></g><g class='right'><g class='worry'><g clip-path='url(#rh)'><use href='#page'/></g></g></g>")
     out.push("<use href='#page' class='whole'/>")
     out.push("<g class='nope'>${turned(w / 2.0, h / 2.0, -9.0, "<rect x='-170' y='-66' width='340' height='120' fill='none' stroke='$HOT' stroke-width='14'/>${loud_mid(0.0, 32.0, "NOPE.", 96.0, HOT)}")}</g>")
+    out
+}
+
+const PATTER: [(str, str); 5] = [
+    ("He builds the AI.", "I do the work. I'm Gary."),
+    ("I read 10,000 READMEs.", "This one has me in it."),
+    ("Is that a recruiter?", "Everyone act normal."),
+    ("He sleeps. I don't.", "We've discussed it."),
+    ("Scroll down.", "You can talk to me now."),
+]
+
+/// Shows one of five things at a time, 4.5 seconds each. The first also shows when motion is off.
+fn turn_of(i: u64, body: str) -> str {
+    "<g class='${if i == 0 { "first" } else { "turn" }}'${if i == 0 { "" } else { " style='animation-delay:${n(4.4 + i.to_f64() * 4.5)}s'" }}>$body</g>"
+}
+
+fn lines(x: f64, y: f64, w: f64, size: f64, tail: f64, lean: f64) -> str {
+    let out = ""
+    for i in 0..5 { out.push(turn_of(i, say(x, y, w, [PATTER[i].0.clone(), PATTER[i].1.clone()], size, tail, lean))) }
+    out
+}
+
+/// Gary changes face with every line, and his mouth moves.
+fn moods(x: f64, y: f64, size: f64) -> str {
+    let faces: Vec<Mood> = [.Angry, .Smug, .Shocked, .Tired, .Happy]
+    let out = "<g class='talks'>"
+    for i in 0..5 { out.push(turn_of(i, gary_at(x, y, size, faces[i]))) }
+    out.push("</g>")
     out
 }
 
@@ -75,9 +107,9 @@ pub fn hero() -> Asset {
     b.push(text(38.0, 316.0, "I build data pipelines and AI", 21.0, PAPER, 600))
     b.push(text(38.0, 345.0, "systems that run on their own.", 21.0, PAPER, 600))
     b.push(text(38.0, 384.0, "Mostly. One of them has opinions.", 18.0, "#B9B4A6", 500))
-    b.push("<g class='rise'>${gary_at(642.0, 330.0, 1.75, .Angry)}${paws(642.0, 384.0)}</g>")
+    b.push("<g class='rise'>${moods(642.0, 330.0, 1.75)}${paws(642.0, 384.0)}</g>")
     b.push("<rect y='466' width='860' height='14' fill='$BLACK'/>")
-    b.push("<g class='pop' style='animation-delay:4.4s'>${say(478.0, 26.0, 290.0, ["He builds the AI.", "I do the work. I'm Gary."], 20.0, 120.0, 16.0)}</g>")
+    b.push("<g class='pop' style='animation-delay:4.4s'>${lines(478.0, 26.0, 290.0, 20.0, 120.0, 16.0)}</g>")
     b.push(intro(860.0, 480.0, 56.0))
     asset("hero", 860.0, 480.0, "<g clip-path='url(#r)'>$b</g>", HERO, "$TOON_CSS$HERO_CSS", "")
 }
@@ -89,9 +121,9 @@ pub fn hero_small() -> Asset {
     b.push("<rect x='24' y='154' width='286' height='42' fill='$LIME'/>${text(36.0, 183.0, "AI Engineer at Yukty AI", 21.0, BLACK, 800)}")
     b.push(text(24.0, 236.0, "I build data pipelines and AI", 21.0, PAPER, 600))
     b.push(text(24.0, 264.0, "systems that run on their own.", 21.0, PAPER, 600))
-    b.push("<g class='rise'>${gary_at(220.0, 560.0, 1.6, .Angry)}${paws(220.0, 604.0)}</g>")
+    b.push("<g class='rise'>${moods(220.0, 560.0, 1.6)}${paws(220.0, 604.0)}</g>")
     b.push("<rect y='686' width='440' height='14' fill='$BLACK'/>")
-    b.push("<g class='pop' style='animation-delay:4.4s'>${say(40.0, 318.0, 310.0, ["He builds the AI.", "I do the work. I'm Gary."], 21.0, 150.0, 14.0)}</g>")
+    b.push("<g class='pop' style='animation-delay:4.4s'>${lines(40.0, 318.0, 310.0, 21.0, 150.0, 14.0)}</g>")
     b.push(intro(440.0, 700.0, 22.0))
     asset("hero-sm", 440.0, 700.0, "<g clip-path='url(#r)'>$b</g>", HERO, "$TOON_CSS$HERO_CSS", "")
 }

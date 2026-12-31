@@ -166,6 +166,8 @@ pub fn game_art() -> Vec<Asset> {
         cell("o", gary_at(50.0, 56.0, 0.42, .Smug), "Gary"),
         asset("gary-smug", 170.0, 180.0, gary_at(85.0, 112.0, 1.0, .Smug), "Gary, smug", TOON_CSS, ""),
         asset("gary-happy", 170.0, 180.0, gary_at(85.0, 112.0, 1.0, .Happy), "Gary, delighted", TOON_CSS, ""),
+        asset("gary-shocked", 170.0, 180.0, gary_at(85.0, 112.0, 1.0, .Shocked), "Gary, shocked", TOON_CSS, ""),
+        asset("gary-angry", 170.0, 180.0, gary_at(85.0, 112.0, 1.0, .Angry), "Gary, annoyed", TOON_CSS, ""),
         asset("gary-tired", 170.0, 180.0, gary_at(85.0, 112.0, 1.0, .Tired), "Gary, tired", TOON_CSS, ""),
     ]
 }

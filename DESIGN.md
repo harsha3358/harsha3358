@@ -6,7 +6,8 @@ Every graphic is an SVG drawn by code in [`bloodline/`](bloodline), written in t
 
 - **The torn README** is one drawing used twice, each copy clipped to one side of the same jagged line.
 - **The game has no server.** You always move first and Gary always answers the same way, so only 233 positions can ever appear. Each one is a page in [`play/`](play) whose free squares link to the next page. A test follows every move you could make and checks that Gary never loses.
-- **Gary** is one function, `gary(mood)`, with five moods.
+- **The chat has no server either.** Each answer is a page in [`talk/`](talk) that links to the next questions. A test checks that every answer can be reached and none is a dead end.
+- **Gary** is one function, `gary(mood)`, with five moods. In the hero he changes face and line every 4.5 seconds.
 - **The study** is real. See [how it was counted](study/README.md).
 - **Project cards** each play a six-second demo. The demos are illustrations, not recordings.
 - **Phones** get their own layouts (`-sm.svg`), except the project cards, which stack in one column.
@@ -24,6 +25,7 @@ Every graphic is an SVG drawn by code in [`bloodline/`](bloodline), written in t
 | `chase.blood` | Gary and the contribution snake |
 | `laptop.blood` | The sticker laptop |
 | `game.blood` | The game's rules, Gary's moves and all 233 pages |
+| `talk.blood` | Everything Gary can say, and his chat pages |
 | `projects.blood`, `stats.blood`, `theme.blood` | Project demos and the contribution city |
 
 ## Draw it yourself
@@ -31,7 +33,7 @@ Every graphic is an SVG drawn by code in [`bloodline/`](bloodline), written in t
 Install [Blood](https://blood-lang.org/) 0.0.28, then from `bloodline/`:
 
 ```sh
-blood run bloodline.main              # every graphic and every game page
+blood run bloodline.main              # every graphic, game page and chat page
 sh stats.sh                           # fetch public activity (needs the GitHub CLI)
 blood run bloodline.main -- stats     # the contribution city
 blood test

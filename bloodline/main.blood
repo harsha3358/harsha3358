@@ -3,10 +3,11 @@
 ///   blood run bloodline.main -- stats   the live activity card, from stats.json
 namespace bloodline
 
-const HEADINGS: [(str, str, str, str); 7] = [
+const HEADINGS: [(str, str, str, str); 8] = [
     ("about", "01", "Performance review", "About Harsha, by his AI"),
     ("study", "02", "I read 10,000 READMEs", "So he could be original"),
     ("projects", "03", "What he's built", "Every card plays a small demo"),
+    ("talk", "01", "Talk to me", "No server. No filter."),
     ("play", "04", "Fight me", "A real game. No server."),
     ("build", "05", "How we build", "A tragedy in five panels"),
     ("tools", "06", "Exhibit A", "The tools he uses"),
@@ -17,6 +18,7 @@ const HEADINGS: [(str, str, str, str); 7] = [
 pub fn draw(photo: str, icons: Vec<Icon>) -> Vec<Asset> {
     let out: Vec<Asset> = [hero(), hero_small(), review(photo), review_small(photo), study(), study_small(), comic(), comic_small(), truxlo(), truxlo_small(), laptop(icons), laptop_small(icons), chase(), ending(), ending_small()]
     for a in game_art() { out.push(a.clone()) }
+    for a in chat_art() { out.push(a.clone()) }
     for h in HEADINGS {
         out.push(heading(h.0, h.1, h.2, h.3, false))
         out.push(heading(h.0, h.1, h.2, h.3, true))
@@ -50,6 +52,7 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
         } else {
             for a in load()? { write(a)? }
             for p in pages() { std.sys.write_text("../${p.0}", p.1)? }
+            for p in talk_pages() { std.sys.write_text("../${p.0}", p.1)? }
         }
     }
 }

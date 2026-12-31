@@ -42,6 +42,25 @@ test "every move leads to a page that exists" {
     assert missing == 0
 }
 
+test "every chat answer can be reached and leads on" {
+    let seen: Vec<str> = []
+    for s in bloodline.OPENERS { seen.push(s.clone()) }
+    let at: u64 = 0
+    while at < seen.len() {
+        let found: u64 = 0
+        for c in bloodline.chats() {
+            if c.slug == seen[at] {
+                found += 1
+                assert c.next.len() > 1
+                for s in c.next { if !seen.contains(s) { seen.push(s.clone()) } }
+            }
+        }
+        assert found == 1
+        at += 1
+    }
+    assert seen.len() == bloodline.chats().len()
+}
+
 test "text is escaped" {
     assert bloodline.esc("a<b & 'c'") == "a&lt;b &amp; &#39;c&#39;"
 }
@@ -74,7 +93,7 @@ test "every graphic is safe and small" {
             assert a.svg.len() < 170000
             assert count(a.svg, "<g") == count(a.svg, "</g>")
             // Game pieces appear on the pages in play/ instead.
-            if !a.name.starts_with("cell-") && !a.name.starts_with("gary-") { assert readme.contains("assets/${a.name}.svg") }
+            if !a.name.starts_with("cell-") && !a.name.starts_with("gary-") && !a.name.starts_with("q-") { assert readme.contains("assets/${a.name}.svg") }
         }
     }
 }
@@ -84,6 +103,7 @@ test "assets match the code that draws them" {
         for a in bloodline.load()? {
             assert std.sys.Fs.read_text("../assets/${a.name}.svg")? == a.svg
         }
+        for p in bloodline.talk_pages() { assert std.sys.Fs.read_text("../${p.0}")? == p.1 }
         for p in bloodline.pages() { assert std.sys.Fs.read_text("../${p.0}")? == p.1 }
     }
 }
