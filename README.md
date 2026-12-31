@@ -103,6 +103,24 @@
 
 </details>
 
+<a name="talk-to-gary"></a>
+
+<h2>
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/h-talk-sm.svg">
+  <img src="assets/h-talk.svg" alt="Talk to me: no server, no filter" width="100%">
+</picture>
+</h2>
+
+**Go on, ask Gary something.** Click a question and he answers. There's no AI in here and no server, only Gary and his prepared remarks.
+
+<p align="center">
+<a href="talk/hire.md"><img src="assets/q-hire.svg" height="52" alt="Should I hire him?"></a>
+<a href="talk/real.md"><img src="assets/q-real.svg" height="52" alt="Are you a real AI?"></a>
+<a href="talk/joke.md"><img src="assets/q-joke.svg" height="52" alt="Tell me a joke."></a>
+<a href="talk/mood.md"><img src="assets/q-mood.svg" height="52" alt="How are you, Gary?"></a>
+</p>
+
 <a name="fight-gary"></a>
 
 <h2>

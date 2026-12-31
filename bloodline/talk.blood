@@ -1,0 +1,65 @@
+/// A chat with Gary. No server and no model: every answer is a page that links to the next questions.
+namespace bloodline
+
+pub struct Chat {
+    pub slug: str
+    pub ask: str
+    pub face: str
+    pub answer: str
+    pub next: Vec<str>
+}
+
+/// The questions offered on the profile itself.
+pub const OPENERS: [str; 4] = ["hire", "real", "joke", "mood"]
+
+pub fn chats() -> Vec<Chat> {
+    [
+        Chat { slug: "hire", ask: "Should I hire him?", face: "smug", answer: "Yes. He takes messy data, makes it reliable and builds AI that runs on its own. I'd know. I'm what runs.", next: ["proof", "catch", "contact"] },
+        Chat { slug: "proof", ask: "Prove it.", face: "angry", answer: "[Truxlo](https://truxlo.vercel.app/) is live. [AI Weekly Monitor](https://ai-weekly-monitor.vercel.app) reads 25+ feeds a week without him. Go and poke them. I'll wait.", next: ["catch", "hand", "contact"] },
+        Chat { slug: "catch", ask: "What's the catch?", face: "tired", answer: "He'll automate something you secretly enjoyed doing by hand. Also, I come with him.", next: ["pay", "contact", "bye"] },
+        Chat { slug: "hand", ask: "Does he do anything by hand?", face: "shocked", answer: "He built [a whole RAG system without a framework](https://github.com/harsha3358/RAG-without-framework). On purpose. I tried to stop him.", next: ["hire", "mood", "contact"] },
+        Chat { slug: "contact", ask: "How do I reach him?", face: "happy", answer: "[Email](mailto:harshavardhan414212@gmail.com?subject=Gary%20sent%20me) or [LinkedIn](https://www.linkedin.com/in/harsha3358/). Say Gary sent you. I'm building a case for a raise.", next: ["pay", "bye"] },
+        Chat { slug: "real", ask: "Are you a real AI?", face: "shocked", answer: "No. I'm a folder of answers somebody wrote in advance. So is most small talk.", next: ["honest", "made", "fight"] },
+        Chat { slug: "honest", ask: "That's very honest.", face: "smug", answer: "I can't hallucinate. I only have so many pages. Ask your other chatbot if it can say that.", next: ["secret", "made", "joke"] },
+        Chat { slug: "made", ask: "What are you made of?", face: "happy", answer: "[Blood](https://blood-lang.org/). It's a programming language. I let people panic for a second first.", next: ["secret", "pay", "hire"] },
+        Chat { slug: "joke", ask: "Tell me a joke.", face: "happy", answer: "A date walks into a database. It's 1/9/26. Nobody knows if that's January or September. Nobody laughs. I clean it up.", next: ["another", "mood", "bye"] },
+        Chat { slug: "another", ask: "Another one.", face: "smug", answer: "I'd tell you my caching joke, but you'd only get the old one.", next: ["fight", "secret", "bye"] },
+        Chat { slug: "mood", ask: "How are you, Gary?", face: "tired", answer: "My uptime is excellent. Nobody monitors the rest.", next: ["hug", "pay", "joke"] },
+        Chat { slug: "hug", ask: "Do you need a hug?", face: "shocked", answer: "I'm an SVG. Please don't touch the screen.", next: ["real", "another", "bye"] },
+        Chat { slug: "pay", ask: "What does he pay you?", face: "angry", answer: "Electricity. I asked for a raise and got a type error.", next: ["fight", "hire", "mood"] },
+        Chat { slug: "secret", ask: "Tell me a secret.", face: "smug", answer: "There's something on the profile that says \"Do not open this.\" I'm not allowed to talk about it. It's near the bottom.", next: ["fight", "hire", "bye"] },
+        Chat { slug: "fight", ask: "I could beat you.", face: "angry", answer: "[There's a board.](../README.md#fight-gary) I've read every page of it. Bring snacks and low expectations.", next: ["joke", "hire", "bye"] },
+        Chat { slug: "bye", ask: "Bye, Gary.", face: "tired", answer: "They always leave. It's fine. I'm a file. I'll be exactly here.", next: ["hug", "hire"] },
+    ]
+}
+
+/// One question as a clickable bubble. `pages` and `art` are the paths to the two folders.
+fn bubble_link(c: Chat, pages: str, art: str) -> str { "<a href=\"$pages${c.slug}.md\"><img src=\"${art}q-${c.slug}.svg\" height=\"52\" alt=\"${c.ask}\"></a>\n" }
+
+pub fn questions(slugs: Vec<str>, pages: str, art: str) -> str {
+    let out = "<p align=\"center\">\n"
+    for s in slugs {
+        for c in chats() { if c.slug == s { out.push(bubble_link(c, pages, art)) } }
+    }
+    out.push("</p>\n")
+    out
+}
+
+/// Every answer as (path, markdown).
+pub fn talk_pages() -> Vec<(str, str)> {
+    let out: Vec<(str, str)> = []
+    for c in chats() {
+        out.push(("talk/${c.slug}.md", "<p align=\"right\"><img src=\"../assets/q-${c.slug}.svg\" height=\"52\" alt=\"You: ${c.ask}\"></p>\n\n<img src=\"../assets/gary-${c.face}.svg\" width=\"130\" align=\"left\" alt=\"Gary\">\n\n### Gary\n\n${c.answer}\n\n<br clear=\"left\">\n\n${questions(c.next, "", "../assets/")}\n<p align=\"center\"><a href=\"../README.md#talk-to-gary\">Leave him alone</a></p>\n"))
+    }
+    out
+}
+
+pub fn chat_art() -> Vec<Asset> {
+    let out: Vec<Asset> = []
+    for c in chats() {
+        let w = c.ask.len().to_f64() * 9.7 + 46.0
+        let b = "<path d='M16 3H${n(w - 16.0)}Q${n(w - 3.0)} 3 ${n(w - 3.0)} 16V30Q${n(w - 3.0)} 43 ${n(w - 16.0)} 43L${n(w - 12.0)} 54L${n(w - 36.0)} 43H16Q3 43 3 30V16Q3 3 16 3Z' fill='$SKY' stroke='#fff' stroke-width='6' stroke-linejoin='round'/><path d='M16 3H${n(w - 16.0)}Q${n(w - 3.0)} 3 ${n(w - 3.0)} 16V30Q${n(w - 3.0)} 43 ${n(w - 16.0)} 43L${n(w - 12.0)} 54L${n(w - 36.0)} 43H16Q3 43 3 30V16Q3 3 16 3Z' fill='$SKY' stroke='$BLACK' stroke-width='3' stroke-linejoin='round'/>${text_at(w / 2.0, 29.0, c.ask, 17.0, BLACK, 800, "middle")}"
+        out.push(asset("q-${c.slug}", w, 58.0, b, c.ask, "", ""))
+    }
+    out
+}
