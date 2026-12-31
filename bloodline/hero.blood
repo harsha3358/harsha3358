@@ -1,135 +1,97 @@
-/// The hero: HARSHA as a city wall of blocks at sunset, reflected in the water.
+/// The hero: an ordinary README appears, and Gary tears it in half.
 namespace bloodline
 
-/// The letters H A R S H A, one number per row, each a five-bit pattern.
-const WORD: [[u64; 7]; 6] = [
-    [17, 17, 17, 31, 17, 17, 17],
-    [14, 17, 17, 31, 17, 17, 17],
-    [30, 17, 17, 30, 20, 18, 17],
-    [15, 16, 16, 14, 1, 1, 30],
-    [17, 17, 17, 31, 17, 17, 17],
-    [14, 17, 17, 31, 17, 17, 17],
-]
-const FRONT: [str; 7] = ["#FFF6E0", "#FFE3AE", "#FFC978", "#FFA562", "#FF7F5E", "#F25C84", "#C6429E"]
-const COLUMNS: u64 = 35
-
-/// Is there a block at this column and row of the word?
-pub fn solid(c: u64, r: u64) -> bool {
-    if c >= COLUMNS || r >= 7 || c % 6 == 5 { return false }
-    let bits: [u64; 5] = [16, 8, 4, 2, 1]
-    (WORD[c / 6][r] / bits[c % 6]) % 2 == 1
-}
-
-/// The word as blocks of size `s`, running right and falling by `drop` per column.
-fn wall(x0: f64, y0: f64, s: f64, drop: f64) -> str {
-    let rnd = Rng.new(17)
-    let dx = s * 0.3
-    let dy = s * 0.24
-    let out = ""
-    for c in 0..COLUMNS {
-        let x = x0 + c.to_f64() * s
-        let tops = ""
-        let fronts = ""
-        let glint = ""
-        for k in 0..7 {
-            let r = 6 - k
-            if solid(c, r) {
-                let y = y0 + c.to_f64() * drop + r.to_f64() * s
-                if !solid(c + 1, r) { tops.push("<path d='M${n(x + s)} ${n(y + drop)}l${n(dx)} ${n(0.0 - dy)}v${n(s)}l${n(0.0 - dx)} ${n(dy)}Z' fill='#4A0F45'/>") }
-                if r == 0 || !solid(c, r - 1) { tops.push("<path d='M${n(x)} ${n(y)}l${n(dx)} ${n(0.0 - dy)}l${n(s)} ${n(drop)}l${n(0.0 - dx)} ${n(dy)}Z' fill='#FFFDF5'/>") }
-                let face = "M${n(x)} ${n(y)}l${n(s)} ${n(drop)}v${n(s)}l${n(0.0 - s)} ${n(0.0 - drop)}Z"
-                fronts.push("<path d='$face' fill='${FRONT[r]}' stroke='#7A1F5C' stroke-opacity='.35' stroke-width='.8'/>")
-                glint.push(face)
-                if rnd.next() < 0.36 {
-                    let q = s * 0.3
-                    fronts.push("<path d='M${n(x + q)} ${n(y + q + drop * 0.3)}l${n(q)} ${n(drop * 0.3)}v${n(q * 1.3)}l${n(0.0 - q)} ${n(drop * -0.3)}Z' fill='#5E1650' fill-opacity='.75' class='win' style='animation-delay:-${n(rnd.uniform(0.0, 6.0))}s'/>")
-                }
-            }
-        }
-        out.push("<g class='fall' style='animation-delay:${n(c.to_f64() * 0.035)}s'>$tops$fronts<path d='$glint' fill='#fff' class='glint' style='animation-delay:${n(2.0 + c.to_f64() * 0.05)}s'/></g>")
-    }
+/// The README everyone has.
+fn ordinary(w: f64, h: f64, x: f64) -> str {
+    let out = "<rect width='${n(w)}' height='${n(h)}' fill='#fff'/>"
+    out.push(text(x, 86.0, "Hi there 👋 I'm Harsha", 34.0, "#1F2328", 700))
+    out.push("<path d='M${n(x)} 108H${n(w - x)}' stroke='#D1D9E0' stroke-width='2'/>")
+    let lines: [str; 5] = ["🔭 I'm currently working on something cool", "🌱 I'm currently learning new things", "👯 I'm looking to collaborate", "💬 Ask me about code", "⚡ Fun fact: I love coffee"]
+    for i in 0..5 { out.push(text(x, 152.0 + i.to_f64() * 36.0, lines[i], if w > 500.0 { 21.0 } else { 18.0 }, "#1F2328", 400)) }
+    for i in 0..4 { out.push(rect(x + i.to_f64() * 88.0, 336.0, 80.0, 24.0, 4.0, if i % 2 == 0 { "#2DA44E" } else { "#0969DA" }, "none")) }
     out
 }
 
-/// Far towers on the horizon.
-fn far(w: f64, horizon: f64) -> str {
-    let rnd = Rng.new(5)
-    let d = "M0 ${n(horizon)}"
-    let x = 0.0
-    for i in 0..60 {
-        if x < w {
-            let bw = rnd.uniform(12.0, 34.0)
-            d.push("V${n(horizon - rnd.uniform(6.0, 44.0))}h${n(bw)}")
-            x = x + bw
-        }
-    }
-    "<path d='${d}V${n(horizon)}Z' fill='#6A1B63' opacity='.75'/>"
+fn rip(w: f64, h: f64) -> str {
+    let d = "L${n(w * 0.52)} 0"
+    for i in 1..15 { d.push("L${n(w * 0.52 + (if i % 2 == 0 { 16.0 } else { -18.0 }) - i.to_f64() * 3.0)} ${n(h * i.to_f64() / 14.0)}") }
+    d
 }
 
-fn sea(w: f64, h: f64, horizon: f64, sx: f64) -> str {
-    let rnd = Rng.new(23)
-    let out = "<rect y='${n(horizon)}' width='${n(w)}' height='${n(h - horizon)}' fill='url(#sea)'/>"
-    for i in 0..26 {
-        let y = horizon + 4.0 + i.to_f64() * 6.0
-        let half = rnd.uniform(18.0, 60.0) + i.to_f64() * 2.4
-        out.push("<path d='M${n(sx - half)} ${n(y)}H${n(sx + half)}' stroke='$AMBER' stroke-opacity='${n(0.75 - i.to_f64() * 0.026)}' stroke-width='2' stroke-linecap='round' stroke-dasharray='${n(rnd.uniform(14.0, 40.0))} ${n(rnd.uniform(5.0, 16.0))}' class='wave' style='animation-delay:-${n(rnd.uniform(0.0, 4.0))}s'/>")
+fn burst(cx: f64, cy: f64, r: f64) -> str {
+    let d = ""
+    for i in 0..18 {
+        let a = i.to_f64() / 18.0 * TAU
+        d.push("M0 0L${n(r * std.f64.cos(a))} ${n(r * std.f64.sin(a))}L${n(r * std.f64.cos(a + 0.17))} ${n(r * std.f64.sin(a + 0.17))}Z")
     }
-    out
-}
-
-fn sun(x: f64, y: f64, r: f64) -> str {
-    let out = "<circle cx='${n(x)}' cy='${n(y)}' r='${n(r * 2.5)}' fill='url(#haze)' class='breathe'/><g mask='url(#slit)'><circle cx='${n(x)}' cy='${n(y)}' r='${n(r)}' fill='url(#disc)'/></g><mask id='slit'><rect width='100%' height='100%' fill='#fff'/>"
-    for i in 0..5 { out.push("<rect x='0' y='${n(y + r * (i.to_f64() * 0.13 - 0.14))}' width='100%' height='${n(2.5 + i.to_f64() * 1.6)}' fill='#000'/>") }
-    out.push("</mask>")
-    out
+    "<g transform='translate(${n(cx)} ${n(cy)})'><path class='spin' d='$d' fill='#FF6BA1'/></g>"
 }
 
 const HERO_CSS: str = """
-    .fall{animation:fall .9s cubic-bezier(.2,1.2,.4,1) both}
-    @keyframes fall{from{opacity:0;transform:translateY(-120px)}}
-    .glint{opacity:0;animation:glint 7s linear infinite}
-    @keyframes glint{0%,8%,100%{opacity:0}4%{opacity:.55}}
-    .win{animation:win 6s steps(1) infinite}
-    @keyframes win{0%,60%{fill:#5E1650}61%,100%{fill:#FFFDF5}}
-    .wave{animation:wave 4s ease-in-out infinite alternate}
-    @keyframes wave{to{stroke-dashoffset:46}}
-    .breathe{transform-box:fill-box;transform-origin:center;animation:breathe 6s ease-in-out infinite alternate}
-    @keyframes breathe{to{transform:scale(1.12)}}
+    .spin{animation:spin 60s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .left{transform:translate(-120%,60px) rotate(-24deg);animation:left 1s cubic-bezier(.6,-.2,.8,.5) 2.9s both}
+    @keyframes left{from{transform:none}}
+    .right{transform:translate(120%,60px) rotate(24deg);animation:right 1s cubic-bezier(.6,-.2,.8,.5) 2.9s both}
+    @keyframes right{from{transform:none}}
+    .worry{animation:shake .2s linear 1.9s 5}
+    .nope{opacity:0;animation:nope 1.2s steps(1) 1.8s}
+    @keyframes nope{0%,100%{opacity:1}}
+    .whole{opacity:0;animation:nope 1.9s steps(1)}
+    .rise{animation:rise .8s cubic-bezier(.2,1.5,.4,1) 3.4s both}
+    @keyframes rise{from{transform:translateY(420px)}}
+    .pop{transform-box:fill-box;transform-origin:20% 100%;animation:pop .45s cubic-bezier(.2,1.8,.4,1) both}
+    @keyframes pop{from{transform:scale(0)}}
+    @media (prefers-reduced-motion:reduce){.nope,.whole{opacity:0}}
     """
-const SKY: str = "<linearGradient id='sky' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#2B0F54'/><stop offset='.35' stop-color='#8A2A7C'/><stop offset='.7' stop-color='#F0568A'/><stop offset='1' stop-color='#FFB35C'/></linearGradient><linearGradient id='sea' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#8E2C6E'/><stop offset='.35' stop-color='#3B1250'/><stop offset='1' stop-color='#150726'/></linearGradient><linearGradient id='disc' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#FFF3C4'/><stop offset='1' stop-color='#FF7A59'/></linearGradient><radialGradient id='haze'><stop offset='.3' stop-color='#FFD98A' stop-opacity='.55'/><stop offset='1' stop-color='#FFD98A' stop-opacity='0'/></radialGradient><linearGradient id='deep' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#150726' stop-opacity='0'/><stop offset='.28' stop-color='#150726'/></linearGradient>"
-const HERO: str = "Harshavardhan Reddy, AI Engineer at Yukty AI and Data Engineer. I build data pipelines and AI systems that run on their own."
+const HERO: str = "Harshavardhan Reddy, AI Engineer at Yukty AI and Data Engineer. An ordinary README is torn in half by Gary, his AI, who says: he builds the AI, I do the work."
 
-/// Everything above the caption. The reflection mirrors the wall across its sloping base.
-fn sunset(w: f64, h: f64, horizon: f64, sx: f64, sr: f64, x0: f64, y0: f64, s: f64, drop: f64) -> str {
-    let m = drop / s
-    let base = y0 + 7.0 * s - m * x0
-    let end = COLUMNS.to_f64() * s
-    let road = "M${n(x0 - 30.0)} ${n(base + m * (x0 - 30.0) + 9.0)}L${n(x0 + end + 40.0)} ${n(base + m * (x0 + end + 40.0) + 9.0)}"
-    let out = "<rect width='${n(w)}' height='${n(horizon)}' fill='url(#sky)'/>"
-    out.push(sun(sx, horizon - sr * 0.5, sr))
-    out.push(far(w, horizon))
-    out.push(sea(w, h, horizon, sx))
-    out.push("<g transform='matrix(1 ${n(2.0 * m)} 0 -1 0 ${n(2.0 * base + 14.0)})' opacity='.3'><use href='#word'/></g>")
-    out.push("<rect y='${n(horizon + (h - horizon) * 0.12)}' width='${n(w)}' height='${n(h)}' fill='url(#deep)'/>")
-    out.push(flow(road, 3.6, 26.0, AMBER, 0.9, 0.0))
-    out.push("<g id='word'>${wall(x0, y0, s, drop)}</g>")
+fn intro(w: f64, h: f64, x: f64) -> str {
+    let edge = rip(w, h)
+    let out = "<clipPath id='lh'><path d='M0 0${edge}L0 ${n(h)}Z'/></clipPath><clipPath id='rh'><path d='M${n(w)} 0${edge}L${n(w)} ${n(h)}Z'/></clipPath>"
+    out.push("<g class='left'><g class='worry'><g clip-path='url(#lh)'><g id='page'>${ordinary(w, h, x)}</g></g></g></g><g class='right'><g class='worry'><g clip-path='url(#rh)'><use href='#page'/></g></g></g>")
+    out.push("<use href='#page' class='whole'/>")
+    out.push("<g class='nope'>${turned(w / 2.0, h / 2.0, -9.0, "<rect x='-170' y='-66' width='340' height='120' fill='none' stroke='$HOT' stroke-width='14'/>${loud_mid(0.0, 32.0, "NOPE.", 96.0, HOT)}")}</g>")
+    out
+}
+
+/// Gary's arms, gripping the bottom edge.
+fn paws(x: f64, y: f64) -> str {
+    let out = ""
+    for s in [-1.0f64, 1.0] {
+        let sx: f64 = s
+        out.push("<path d='M${n(x + sx * 96.0)} ${n(y - 20.0)}Q${n(x + sx * 190.0)} ${n(y - 30.0)} ${n(x + sx * 176.0)} ${n(y + 62.0)}' fill='none' stroke='$BLACK' stroke-width='34' stroke-linecap='round'/><path d='M${n(x + sx * 96.0)} ${n(y - 20.0)}Q${n(x + sx * 190.0)} ${n(y - 30.0)} ${n(x + sx * 176.0)} ${n(y + 62.0)}' fill='none' stroke='$MOSS' stroke-width='22' stroke-linecap='round'/>")
+        for k in 0..3 { out.push("<rect x='${n(x + sx * 176.0 - 34.0 + k.to_f64() * 23.0)}' y='${n(y + 56.0)}' width='21' height='34' rx='10' fill='$LIME' stroke='$BLACK' stroke-width='5'/>") }
+    }
     out
 }
 
 pub fn hero() -> Asset {
-    let b = sunset(860.0, 500.0, 246.0, 610.0, 122.0, 72.0, 74.0, 20.4, 2.2)
-    b.push(title(39.0, 428.0, "Harshavardhan Reddy", 38.0, CREAM))
-    b.push(text(41.0, 460.0, "AI Engineer at Yukty AI", 18.0, AMBER, 600))
-    b.push(text_at(820.0, 430.0, "I build data pipelines and AI systems", 18.0, CREAM, 500, "end"))
-    b.push(text_at(820.0, 458.0, "that run on their own.", 18.0, CREAM, 500, "end"))
-    asset("hero", 860.0, 500.0, "<g clip-path='url(#r)'>$b</g>", HERO, HERO_CSS, SKY)
+    let b = "<rect width='860' height='480' fill='$HOT'/>${burst(640.0, 300.0, 900.0)}<path d='M0 0H470L390 480H0Z' fill='$BLACK'/>"
+    b.push(loud(34.0, 96.0, "HARSHA", 84.0, LIME))
+    b.push(loud(36.0, 154.0, "VARDHAN", 60.0, PAPER))
+    b.push(loud(36.0, 208.0, "REDDY", 60.0, PAPER))
+    b.push("<rect x='38' y='232' width='262' height='40' fill='$LIME'/>${text(50.0, 259.0, "AI Engineer at Yukty AI", 20.0, BLACK, 800)}")
+    b.push(text(38.0, 316.0, "I build data pipelines and AI", 21.0, PAPER, 600))
+    b.push(text(38.0, 345.0, "systems that run on their own.", 21.0, PAPER, 600))
+    b.push(text(38.0, 384.0, "Mostly. One of them has opinions.", 18.0, "#B9B4A6", 500))
+    b.push("<g class='rise'>${gary_at(642.0, 330.0, 1.75, .Angry)}${paws(642.0, 384.0)}</g>")
+    b.push("<rect y='466' width='860' height='14' fill='$BLACK'/>")
+    b.push("<g class='pop' style='animation-delay:4.4s'>${say(478.0, 26.0, 290.0, ["He builds the AI.", "I do the work. I'm Gary."], 20.0, 120.0, 16.0)}</g>")
+    b.push(intro(860.0, 480.0, 56.0))
+    asset("hero", 860.0, 480.0, "<g clip-path='url(#r)'>$b</g>", HERO, "$TOON_CSS$HERO_CSS", "")
 }
 
 pub fn hero_small() -> Asset {
-    let b = sunset(440.0, 560.0, 250.0, 300.0, 104.0, 18.0, 146.0, 11.5, 1.1)
-    b.push(title(23.0, 412.0, "Harshavardhan Reddy", 38.0, CREAM))
-    b.push(text(25.0, 446.0, "AI Engineer at Yukty AI", 20.0, AMBER, 600))
-    b.push(text(25.0, 492.0, "I build data pipelines and AI systems", 20.0, CREAM, 500))
-    b.push(text(25.0, 520.0, "that run on their own.", 20.0, CREAM, 500))
-    asset("hero-sm", 440.0, 560.0, "<g clip-path='url(#r)'>$b</g>", HERO, HERO_CSS, SKY)
+    let b = "<rect width='440' height='700' fill='$HOT'/>${burst(220.0, 540.0, 760.0)}<path d='M0 0H440V300L0 340Z' fill='$BLACK'/>"
+    b.push(loud(22.0, 84.0, "HARSHA", 78.0, LIME))
+    b.push(loud(24.0, 134.0, "VARDHAN REDDY", 40.0, PAPER))
+    b.push("<rect x='24' y='154' width='286' height='42' fill='$LIME'/>${text(36.0, 183.0, "AI Engineer at Yukty AI", 21.0, BLACK, 800)}")
+    b.push(text(24.0, 236.0, "I build data pipelines and AI", 21.0, PAPER, 600))
+    b.push(text(24.0, 264.0, "systems that run on their own.", 21.0, PAPER, 600))
+    b.push("<g class='rise'>${gary_at(220.0, 560.0, 1.6, .Angry)}${paws(220.0, 604.0)}</g>")
+    b.push("<rect y='686' width='440' height='14' fill='$BLACK'/>")
+    b.push("<g class='pop' style='animation-delay:4.4s'>${say(40.0, 318.0, 310.0, ["He builds the AI.", "I do the work. I'm Gary."], 21.0, 150.0, 14.0)}</g>")
+    b.push(intro(440.0, 700.0, 22.0))
+    asset("hero-sm", 440.0, 700.0, "<g clip-path='url(#r)'>$b</g>", HERO, "$TOON_CSS$HERO_CSS", "")
 }

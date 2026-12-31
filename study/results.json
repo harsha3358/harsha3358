@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-30/31",
+  "repos": {
+    "count": 10000,
+    "least_stars": 6442,
+    "with_readme": 9788,
+    "words_total": 18357698,
+    "words_median": 865,
+    "picture_near_top_pct": 69.7,
+    "badges_pct": 65.0,
+    "tables_pct": 35.3,
+    "collapsible_pct": 12.7,
+    "dark_mode_pct": 11.5
+  },
+  "profiles": {
+    "count": 1000,
+    "with_readme": 479,
+    "without_readme": 521,
+    "open_with_greeting": 242,
+    "github_readme_stats_card": 110,
+    "playable_found": 1
+  }
+}

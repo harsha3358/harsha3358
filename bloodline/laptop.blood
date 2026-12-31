@@ -1,0 +1,47 @@
+/// The tools, as stickers on a laptop lid that ran out of space.
+namespace bloodline
+
+@derive(std.Json)
+pub struct Icon {
+    pub name: str
+    pub path: str
+}
+
+fn sticker(icon: Icon, i: u64) -> str {
+    let hues: [str; 7] = [LIME, HOT, SKY, PAPER, TANGO, GRAPE, "#FFD21F"]
+    let fill = hues[(i * 3 + i / 7) % 7].clone()
+    let ink = if fill == GRAPE { "#fff" } else { BLACK }
+    let art = "<path transform='translate(-18 -29) scale(1.5)' fill='$ink' d='${icon.path}'/>${text_at(0.0, 27.0, icon.name, 13.5, ink, 800, "middle")}"
+    let shape = if icon.name.len() > 9 || i % 3 == 1 { "<rect x='-51' y='-40' width='102' height='80' rx='12'" } else if i % 3 == 0 { "<circle r='49'" } else { "<path d='M-27 -45H27L52 0L27 45H-27L-52 0Z'" }
+    "$shape fill='#fff' stroke='#fff' stroke-width='11' stroke-linejoin='round'/>$shape fill='$fill' stroke='$BLACK' stroke-width='3'/>$art"
+}
+
+fn lid(icons: Vec<Icon>, w: f64, h: f64, cols: u64) -> str {
+    let rnd = Rng.new(63)
+    let out = "<rect x='14' y='4' width='${n(w - 28.0)}' height='${n(h - 26.0)}' rx='24' fill='#2B2B33' stroke='#5A5A66' stroke-width='4'/>"
+    let rows = (icons.len() + cols - 1) / cols
+    let px = (w - 74.0) / cols.to_f64()
+    let py = (h - 60.0) / rows.to_f64()
+    for i in 0..icons.len() {
+        let r = i / cols
+        let short = if r == rows - 1 { (cols * rows - icons.len()).to_f64() * px / 2.0 } else { 0.0 }
+        let x = 37.0 + short + ((i % cols).to_f64() + 0.5) * px + rnd.uniform(-6.0, 6.0)
+        let y = 20.0 + (r.to_f64() + 0.5) * py + rnd.uniform(-7.0, 7.0)
+        out.push("<g transform='translate(${n(x)} ${n(y)}) rotate(${n(rnd.uniform(-15.0, 15.0))})'><g class='slap' style='animation-delay:${n(i.to_f64() * 0.05)}s'><g transform='scale(.9)'>${sticker(icons[i], i)}</g></g></g>")
+    }
+    out.push("<path d='M0 ${n(h - 22.0)}H${n(w)}L${n(w - 20.0)} ${n(h - 3.0)}H20Z' fill='#8E8E9A' stroke='#5A5A66' stroke-width='3'/><path d='M${n(w / 2.0 - 50.0)} ${n(h - 22.0)}h100l-7 7h-86Z' fill='#5A5A66'/>")
+    out
+}
+
+const SLAP: str = ".slap{animation:slap .35s cubic-bezier(.3,1.6,.5,1) both}@keyframes slap{from{transform:scale(2.6);opacity:0}}"
+
+fn named(icons: Vec<Icon>) -> str {
+    let out = "A laptop covered in stickers of the tools I use:"
+    for i in icons { out.push(" ${i.name},") }
+    out.push(" and more.")
+    out
+}
+
+pub fn laptop(icons: Vec<Icon>) -> Asset { asset("laptop", 860.0, 560.0, lid(icons, 860.0, 560.0, 7), named(icons), SLAP, "") }
+
+pub fn laptop_small(icons: Vec<Icon>) -> Asset { asset("laptop-sm", 440.0, 980.0, lid(icons, 440.0, 980.0, 4), named(icons), SLAP, "") }

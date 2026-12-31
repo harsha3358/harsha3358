@@ -1,0 +1,78 @@
+/// About me, as the performance review Gary files on his human.
+namespace bloodline
+
+const MARKS: [(str, str, u64); 5] = [
+    ("Turns messy data into clean data", "Annoyingly good at this.", 5),
+    ("Runs JARVIS with 0 cloud calls", "Translation: he keeps us in the laptop.", 5),
+    ("Reads 25+ AI news feeds a week", "Correction. I read them.", 1),
+    ("Makes every post pass 8 checks", "Trusts nobody. Correct.", 4),
+    ("Scored 0.41 ROUGE-L on medical reports", "Now you know it too.", 4),
+]
+
+fn polaroid(photo: str) -> str {
+    "<rect x='5' y='6' width='196' height='232' fill='$BLACK' opacity='.25'/><rect width='196' height='232' fill='#fff' stroke='$BLACK' stroke-width='3'/><image href='data:image/jpeg;base64,$photo' x='12' y='12' width='172' height='172'/><rect x='60' y='-14' width='76' height='28' fill='$LIME' opacity='.85'/>${text_at(98.0, 214.0, "my human", 19.0, BLACK, 700, "middle")}"
+}
+
+fn field(x: f64, y: f64, name: str, value: str) -> str {
+    "${text(x, y, name, 13.5, "#7A715C", 600)}${text(x, y + 23.0, value, 19.0, BLACK, 800)}"
+}
+
+fn rating(x: f64, y: f64, w: f64, i: u64, wrap: bool) -> str {
+    let m = MARKS[i]
+    let out = text(x, y, m.0, 17.0, BLACK, 700)
+    out.push(text(x, y + 22.0, m.1, 16.0, "#C2185B", 600))
+    let bx = if wrap { x } else { x + w - 130.0 }
+    let by = if wrap { y + 32.0 } else { y - 10.0 }
+    for k in 0..5 {
+        out.push("<rect x='${n(bx + k.to_f64() * 26.0)}' y='${n(by)}' width='20' height='20' fill='#fff' stroke='$BLACK' stroke-width='2.5'/>")
+        if k < m.2 { out.push("<path class='tick' style='animation-delay:${n(0.4 + i.to_f64() * 0.35 + k.to_f64() * 0.07)}s' pathLength='100' d='M${n(bx + k.to_f64() * 26.0 + 3.0)} ${n(by + 9.0)}l6 7l13 -19' fill='none' stroke='$HOT' stroke-width='4.5' stroke-linecap='round'/>") }
+    }
+    out.push("<path d='M${n(x)} ${n(y + (if wrap { 66.0 } else { 35.0 }))}h${n(w)}' stroke='#D9CFB6' stroke-width='2'/>")
+    out
+}
+
+const REVIEW_CSS: str = """
+    .tick{stroke-dasharray:100;animation:tick .3s ease-out both}
+    @keyframes tick{from{stroke-dashoffset:100}}
+    .stamp{animation:stamp .35s cubic-bezier(.3,1.6,.5,1) 3s both;transform-box:fill-box;transform-origin:center}
+    @keyframes stamp{from{transform:scale(3);opacity:0}}
+    """
+const REVIEW: str = "Performance review of Harshavardhan Reddy, filed by Gary, his AI. AI Engineer at Yukty AI, from Kadapa, India. B.Tech CSE in AI and Data Engineering at LPU, ex Futurense intern. Cleans messy data, runs JARVIS with 0 cloud calls, reads 25+ AI feeds a week, 8 checks per post, 0.41 ROUGE-L. Verdict: keep him."
+
+fn stamp(x: f64, y: f64) -> str {
+    turned(x, y, -11.0, "<g class='stamp'><rect x='-108' y='-42' width='216' height='78' fill='$PAPER' fill-opacity='.8' stroke='$HOT' stroke-width='7'/>${loud_mid(0.0, 14.0, "KEEP HIM", 38.0, HOT)}</g>")
+}
+
+pub fn review(photo: str) -> Asset {
+    let b = "<rect x='8' y='8' width='848' height='528' fill='$GRAPE'/><rect x='2' y='2' width='846' height='524' fill='$PAPER' stroke='$BLACK' stroke-width='4'/><rect x='4' y='4' width='842' height='50' fill='$BLACK'/>"
+    b.push(text(26.0, 37.0, "Form 7B: annual review of my human", 19.0, PAPER, 700))
+    b.push(text_at(826.0, 37.0, "Reviewer: Gary (unpaid)", 17.0, LIME, 700, "end"))
+    b.push(turned(36.0, 98.0, -4.0, polaroid(photo)))
+    b.push(field(36.0, 366.0, "Studied", "B.Tech CSE, AI & Data, LPU"))
+    b.push(field(36.0, 418.0, "Before this", "Intern, Futurense"))
+    b.push(field(36.0, 470.0, "Habitat", "Kadapa, India"))
+    b.push(field(322.0, 84.0, "Employee", "Harshavardhan Reddy"))
+    b.push(field(590.0, 84.0, "Job", "AI Engineer, Yukty AI"))
+    for i in 0..5 { b.push(rating(322.0, 154.0 + i.to_f64() * 58.0, 500.0, i, false)) }
+    b.push(text(322.0, 466.0, "Verdict, after careful", 17.0, BLACK, 700))
+    b.push(text(322.0, 489.0, "consideration:", 17.0, BLACK, 700))
+    b.push(stamp(612.0, 482.0))
+    b.push(gary_at(790.0, 474.0, 0.5, .Smug))
+    asset("review", 860.0, 540.0, b, REVIEW, "$TOON_CSS$REVIEW_CSS", "")
+}
+
+pub fn review_small(photo: str) -> Asset {
+    let b = "<rect x='7' y='7' width='430' height='1006' fill='$GRAPE'/><rect x='2' y='2' width='428' height='1002' fill='$PAPER' stroke='$BLACK' stroke-width='4'/><rect x='4' y='4' width='424' height='48' fill='$BLACK'/>"
+    b.push(text(18.0, 36.0, "Annual review of my human", 19.0, PAPER, 700))
+    b.push(turned(24.0, 92.0, -4.0, polaroid(photo)))
+    b.push(field(242.0, 108.0, "Employee", "Harsha Reddy"))
+    b.push(field(242.0, 168.0, "Job", "AI Engineer"))
+    b.push(text(242.0, 212.0, "Yukty AI", 17.0, BLACK, 600))
+    b.push(field(242.0, 248.0, "Before this", "Futurense"))
+    b.push(field(242.0, 306.0, "Studied", "CSE AI, LPU"))
+    for i in 0..5 { b.push(rating(24.0, 386.0 + i.to_f64() * 92.0, 380.0, i, true)) }
+    b.push(text(24.0, 866.0, "Verdict:", 19.0, BLACK, 800))
+    b.push(stamp(200.0, 928.0))
+    b.push(gary_at(366.0, 938.0, 0.56, .Smug))
+    asset("review-sm", 440.0, 1016.0, b, REVIEW, "$TOON_CSS$REVIEW_CSS", "")
+}

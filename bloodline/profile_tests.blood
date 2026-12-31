@@ -18,14 +18,28 @@ test "numbers are short" {
     assert bloodline.n(-0.001) == "0"
 }
 
-test "the hero spells its letters" {
-    // H starts with a full column, the gap after it is empty, and A has a hollow corner.
-    for r in 0..7 {
-        assert bloodline.solid(0, r)
-        assert !bloodline.solid(5, r)
+test "Gary never loses" {
+    // positions() follows every move you could make, so this covers every possible game.
+    let all = bloodline.positions()
+    assert all.len() > 50
+    for b in all { assert !bloodline.won(b, bloodline.YOU) }
+}
+
+test "Gary takes a win and blocks one" {
+    assert bloodline.reply([1, 1, 0, 2, 2, 0, 0, 0, 1]) == 5
+    assert bloodline.reply([1, 1, 0, 0, 2, 0, 0, 0, 0]) == 2
+}
+
+test "every move leads to a page that exists" {
+    let names: Vec<str> = []
+    for p in bloodline.pages() { names.push(p.0.clone()) }
+    let missing: u64 = 0
+    for b in bloodline.positions() {
+        if !bloodline.over(b) {
+            for i in 0..9 { if b[i] == 0 && !names.contains("play/${bloodline.page_name(bloodline.turn(b, i))}.md") { missing += 1 } }
+        }
     }
-    assert !bloodline.solid(6, 0)
-    assert bloodline.solid(7, 0)
+    assert missing == 0
 }
 
 test "text is escaped" {
@@ -59,7 +73,8 @@ test "every graphic is safe and small" {
             assert a.svg.contains("<title>")
             assert a.svg.len() < 170000
             assert count(a.svg, "<g") == count(a.svg, "</g>")
-            assert readme.contains("assets/${a.name}.svg")
+            // Game pieces appear on the pages in play/ instead.
+            if !a.name.starts_with("cell-") && !a.name.starts_with("gary-") { assert readme.contains("assets/${a.name}.svg") }
         }
     }
 }
@@ -69,6 +84,7 @@ test "assets match the code that draws them" {
         for a in bloodline.load()? {
             assert std.sys.Fs.read_text("../assets/${a.name}.svg")? == a.svg
         }
+        for p in bloodline.pages() { assert std.sys.Fs.read_text("../${p.0}")? == p.1 }
     }
 }
 
